@@ -1,8 +1,25 @@
 # Synthetic Healthcare Claims Pipeline
 
+[![ci](https://github.com/DrCiroSmith/synthetic-claims-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/DrCiroSmith/synthetic-claims-pipeline/actions/workflows/ci.yml)
+![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB)
+![dbt 1.10+](https://img.shields.io/badge/dbt-1.10%2B-FF694B)
+![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-4169E1)
+![Airflow 2.10](https://img.shields.io/badge/Airflow-2.10-017CEE)
+![MIT license](https://img.shields.io/badge/license-MIT-lightgrey)
+
+![Claim rows flowing through the bronze, silver and gold layers](docs/media/pipeline-readme.webp)
+
 A small, end to end healthcare claims pipeline I built to show how I design and test a medallion data platform: a seeded synthetic claims extract lands in object storage (MinIO), loads into a Postgres bronze layer, and dbt builds the cleaned silver layer and the gold reporting marts. Airflow runs the whole flow on a schedule, and every layer is covered by tests.
 
 All data is synthetic. There is no real patient, member or provider information anywhere in this repository.
+
+## What it produces
+
+Every number in the animation above comes from the default run (seed 42): 45,679 claim line events land in bronze, 238 duplicate rows and 1,187 reversals are handled in silver, 128 claims are quarantined with a reason, and 43,375 clean lines reach gold. Gold net paid ($2,985,653.29) matches silver and the PMPM mart to the cent.
+
+![Paid per member per month by plan type, 2025](docs/media/pmpm.png)
+
+The animation, the thumbnails and this chart are drawn from the gold tables by `scripts/render_promo.py` (needs Pillow, NumPy and ffmpeg; not part of the pipeline itself).
 
 ## Architecture
 
@@ -147,6 +164,8 @@ dbt/claims/          dbt project: staging, intermediate, marts, macros, tests
 airflow/dags/        Airflow DAG
 docker/              Airflow image, Postgres init script
 tests/               pytest suite
+scripts/             render_promo.py: animation, thumbnails and README chart
+docs/media/          README animation, chart and thumbnail
 ```
 
 ## Design notes
