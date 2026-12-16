@@ -1,0 +1,51 @@
+version: 2
+
+models:
+  - name: dim_members
+    columns:
+      - name: member_id
+        tests: [unique, not_null]
+
+  - name: dim_providers
+    columns:
+      - name: npi
+        tests: [unique, not_null, valid_npi]
+
+  - name: fct_claim_lines
+    description: Netted claim lines for validated claims. Grain is one claim line.
+    columns:
+      - name: claim_line_id
+        tests: [unique, not_null]
+      - name: member_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_members')
+              field: member_id
+      - name: provider_npi
+        tests:
+          - not_null
+          - valid_npi
+          - relationships:
+              to: ref('dim_providers')
+              field: npi
+      - name: net_paid_amount
+        tests: [non_negative]
+
+  - name: mart_member_months
+    tests:
+      - unique_combination:
+          columns: ["member_id", "coverage_month"]
+
+  - name: mart_pmpm
+    tests:
+      - unique_combination:
+          columns: ["month", "plan_type"]
+    columns:
+      - name: pmpm
+        tests: [not_null, non_negative]
+
+  - name: mart_provider_spend
+    columns:
+      - name: npi
+        tests: [unique, not_null]

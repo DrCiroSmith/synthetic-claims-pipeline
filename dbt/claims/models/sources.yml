@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: bronze
+    schema: bronze
+    description: Raw extract rows loaded as text by pipeline/load_bronze.py.
+    tables:
+      - name: members
+      - name: providers
+      - name: claims
+      - name: claim_lines
+      - name: load_log

@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: int_claim_lines_netted
+    description: Final state of each claim line after reversals and replacements.
+    columns:
+      - name: claim_line_id
+        tests: [unique, not_null]
+      - name: net_paid_amount
+        tests: [non_negative]
+      - name: final_line_status
+        tests:
+          - accepted_values:
+              values: ["PAID", "DENIED", "REVERSED"]
+
+  - name: int_claims_validated
+    description: Claims with member, provider and NPI checks and a quarantine flag.
+    columns:
+      - name: claim_id
+        tests: [unique, not_null]
+      - name: quarantine_reason
+        tests:
+          - accepted_values:
+              values: ["INVALID_NPI", "UNKNOWN_PROVIDER", "UNKNOWN_MEMBER"]

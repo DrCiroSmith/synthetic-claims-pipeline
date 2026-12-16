@@ -1,0 +1,8 @@
+__pycache__/
+.pytest_cache/
+data/
+dbt/claims/target/
+dbt/claims/logs/
+dbt/claims/dbt_packages/
+logs/
+.env

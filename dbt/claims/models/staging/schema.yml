@@ -1,0 +1,57 @@
+version: 2
+
+models:
+  - name: stg_members
+    description: One row per member, typed and cleaned.
+    columns:
+      - name: member_id
+        tests: [unique, not_null]
+      - name: plan_type
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["COMMERCIAL", "MEDICARE", "MEDICAID"]
+      - name: sex
+        tests:
+          - accepted_values:
+              values: ["F", "M"]
+
+  - name: stg_providers
+    description: One row per provider NPI.
+    columns:
+      - name: npi
+        tests: [unique, not_null, valid_npi]
+      - name: entity_type
+        tests:
+          - accepted_values:
+              values: [1, 2]
+              quote: false
+
+  - name: stg_claims
+    description: One row per claim header.
+    columns:
+      - name: claim_id
+        tests: [unique, not_null]
+      - name: member_id
+        tests: [not_null]
+
+  - name: stg_claim_lines
+    description: One row per adjudication event of a claim line.
+    columns:
+      - name: claim_line_key
+        tests: [unique, not_null]
+      - name: claim_id
+        tests:
+          - relationships:
+              to: ref('stg_claims')
+              field: claim_id
+      - name: reverses_claim_line_key
+        description: Set only on reversal rows. Points at the line it reverses.
+        tests:
+          - relationships:
+              to: ref('stg_claim_lines')
+              field: claim_line_key
+      - name: line_status
+        tests:
+          - accepted_values:
+              values: ["PAID", "DENIED", "REVERSAL"]

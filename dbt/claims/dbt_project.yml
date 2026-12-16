@@ -1,0 +1,24 @@
+name: claims
+version: "1.0.0"
+config-version: 2
+profile: claims
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+
+vars:
+  reporting_start: "2025-01-01"
+  reporting_end: "2025-12-31"
+
+models:
+  claims:
+    staging:
+      +schema: silver
+      +materialized: view
+    intermediate:
+      +schema: silver
+      +materialized: table
+    marts:
+      +schema: gold
+      +materialized: table

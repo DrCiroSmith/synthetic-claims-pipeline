@@ -1,0 +1,40 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: claims
+          POSTGRES_PASSWORD: claims
+          POSTGRES_DB: claims
+        ports: ["5432:5432"]
+        options: "--health-cmd 'pg_isready -U claims' --health-interval 5s --health-retries 20"
+    env:
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGUSER: claims
+      PGPASSWORD: claims
+      PGDATABASE: claims
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - run: pip install -r requirements.txt
+      - name: Unit and integration tests
+        run: python -m pytest -q
+      - name: Generate and load one batch into bronze
+        run: |
+          python -m pipeline.generate --out data/landing --batch-id 20251231
+          python -m pipeline.load_bronze --src data/landing --batch-id 20251231
+      - name: dbt build (models and tests)
+        working-directory: dbt/claims
+        run: dbt build --profiles-dir .
