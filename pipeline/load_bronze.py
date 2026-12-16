@@ -8,6 +8,7 @@ so rerunning the task is safe.
 
 import argparse
 import os
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -60,7 +61,13 @@ commit;
         os.unlink(tmp.name)
 
 
+def check_batch_id(batch_id):
+    if not (isinstance(batch_id, str) and batch_id.isascii() and batch_id.isalnum()):
+        raise ValueError("batch id must be ASCII letters and digits only")
+
+
 def load_batch(batch_dir, batch_id):
+    check_batch_id(batch_id)
     ensure_schema()
     results = {}
     for table in FILES:
@@ -79,16 +86,19 @@ def main(argv=None):
     p.add_argument("--src", default="data/landing", help="local landing folder")
     p.add_argument("--from-s3", action="store_true", help="download the batch from MinIO first")
     args = p.parse_args(argv)
-    if not args.batch_id.isalnum():
-        raise SystemExit("batch id must be letters and digits only")
-    src = args.src
-    if args.from_s3:
-        from pipeline.land import download_batch
+    check_batch_id(args.batch_id)
+    src, scratch = args.src, None
+    try:
+        if args.from_s3:
+            from pipeline import land
 
-        src = tempfile.mkdtemp(prefix="landing_")
-        download_batch(os.environ.get("LANDING_BUCKET", "landing"), args.batch_id, src)
-    for table, result in load_batch(Path(src) / args.batch_id, args.batch_id).items():
-        print(f"bronze.{table}: {result}")
+            scratch = src = tempfile.mkdtemp(prefix="landing_")
+            land.download_batch(os.environ.get("LANDING_BUCKET", "landing"), args.batch_id, src)
+        for table, result in load_batch(Path(src) / args.batch_id, args.batch_id).items():
+            print(f"bronze.{table}: {result}")
+    finally:
+        if scratch:
+            shutil.rmtree(scratch, ignore_errors=True)
 
 
 if __name__ == "__main__":

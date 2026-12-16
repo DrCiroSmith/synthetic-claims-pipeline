@@ -11,7 +11,8 @@ models:
       - name: final_line_status
         tests:
           - accepted_values:
-              values: ["PAID", "DENIED", "REVERSED"]
+              arguments:
+                values: ["PAID", "DENIED", "REVERSED"]
 
   - name: int_claims_validated
     description: Claims with member, provider and NPI checks and a quarantine flag.
@@ -21,4 +22,5 @@ models:
       - name: quarantine_reason
         tests:
           - accepted_values:
-              values: ["INVALID_NPI", "UNKNOWN_PROVIDER", "UNKNOWN_MEMBER"]
+              arguments:
+                values: ["INVALID_NPI", "UNKNOWN_PROVIDER", "UNKNOWN_MEMBER", "OUTSIDE_COVERAGE"]

@@ -10,11 +10,13 @@ models:
         tests:
           - not_null
           - accepted_values:
-              values: ["COMMERCIAL", "MEDICARE", "MEDICAID"]
+              arguments:
+                values: ["COMMERCIAL", "MEDICARE", "MEDICAID"]
       - name: sex
         tests:
           - accepted_values:
-              values: ["F", "M"]
+              arguments:
+                values: ["F", "M"]
 
   - name: stg_providers
     description: One row per provider NPI.
@@ -24,8 +26,9 @@ models:
       - name: entity_type
         tests:
           - accepted_values:
-              values: [1, 2]
-              quote: false
+              arguments:
+                values: [1, 2]
+                quote: false
 
   - name: stg_claims
     description: One row per claim header.
@@ -43,15 +46,18 @@ models:
       - name: claim_id
         tests:
           - relationships:
-              to: ref('stg_claims')
-              field: claim_id
+              arguments:
+                to: ref('stg_claims')
+                field: claim_id
       - name: reverses_claim_line_key
         description: Set only on reversal rows. Points at the line it reverses.
         tests:
           - relationships:
-              to: ref('stg_claim_lines')
-              field: claim_line_key
+              arguments:
+                to: ref('stg_claim_lines')
+                field: claim_line_key
       - name: line_status
         tests:
           - accepted_values:
-              values: ["PAID", "DENIED", "REVERSAL"]
+              arguments:
+                values: ["PAID", "DENIED", "REVERSAL"]

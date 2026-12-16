@@ -85,3 +85,27 @@ def test_clean_mode_has_no_mess(tmp_path):
     lines = read(target / "claim_lines.csv")
     assert len({r["claim_line_key"] for r in lines}) == len(lines)
     assert all(is_valid_npi(c["provider_npi"]) for c in read(target / "claims.csv"))
+
+
+def _outside_coverage(target):
+    members = {m["member_id"]: m for m in read(target / "members.csv")}
+    out = 0
+    for c in read(target / "claims.csv"):
+        m = members.get(c["member_id"])
+        if m is None:
+            continue
+        end = m["coverage_end"] or "9999-12-31"
+        if not (m["coverage_start"] <= c["service_from_date"] <= end):
+            out += 1
+    return out
+
+
+def test_clean_claims_fall_inside_member_coverage(tmp_path):
+    target, _ = generate(tmp_path, "c1", seed=8, n_members=400, n_providers=40, n_claims=4000, messy=False)
+    assert _outside_coverage(target) == 0
+
+
+def test_messy_claims_outside_coverage_are_rare_but_present(batch):
+    target, counts = batch
+    out = _outside_coverage(target)
+    assert 0 < out < counts["claims"] * 0.01

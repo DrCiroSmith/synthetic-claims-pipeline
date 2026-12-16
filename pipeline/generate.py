@@ -112,15 +112,23 @@ def _bad_npi(npi):
 
 def make_claims(rng, members, providers, n_claims, messy=True):
     claims, lines = [], []
+    # Only members covered at some point in the service year can have claims.
+    eligible = [m for m in members
+                if m["coverage_start"] <= YEAR_END.isoformat()
+                and (not m["coverage_end"] or m["coverage_end"] >= YEAR_START.isoformat())]
     for c in range(1, n_claims + 1):
-        member = rng.choice(members)
+        member = rng.choice(eligible)
         provider = rng.choice(providers)
         cov_start = dt.date.fromisoformat(member["coverage_start"])
         cov_end = dt.date.fromisoformat(member["coverage_end"]) if member["coverage_end"] else YEAR_END
         lo, hi = max(cov_start, YEAR_START), min(cov_end, YEAR_END)
-        if lo > hi:
-            lo, hi = YEAR_START, YEAR_END
         service_date = _rand_date(rng, lo, hi)
+        if messy and rng.random() < 0.005:
+            # A service date outside the member's coverage, when the year has room for one.
+            if lo > YEAR_START:
+                service_date = _rand_date(rng, YEAR_START, lo - dt.timedelta(days=1))
+            elif hi < YEAR_END:
+                service_date = _rand_date(rng, hi + dt.timedelta(days=1), YEAR_END)
         received = service_date + dt.timedelta(days=rng.randint(1, 30))
         member_id, npi = member["member_id"], provider["npi"]
         if messy and rng.random() < 0.002:

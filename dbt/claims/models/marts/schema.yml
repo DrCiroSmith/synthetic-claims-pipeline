@@ -20,27 +20,31 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('dim_members')
-              field: member_id
+              arguments:
+                to: ref('dim_members')
+                field: member_id
       - name: provider_npi
         tests:
           - not_null
           - valid_npi
           - relationships:
-              to: ref('dim_providers')
-              field: npi
+              arguments:
+                to: ref('dim_providers')
+                field: npi
       - name: net_paid_amount
         tests: [non_negative]
 
   - name: mart_member_months
     tests:
       - unique_combination:
-          columns: ["member_id", "coverage_month"]
+          arguments:
+            columns: ["member_id", "coverage_month"]
 
   - name: mart_pmpm
     tests:
       - unique_combination:
-          columns: ["month", "plan_type"]
+          arguments:
+            columns: ["month", "plan_type"]
     columns:
       - name: pmpm
         tests: [not_null, non_negative]

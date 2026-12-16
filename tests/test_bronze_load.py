@@ -56,3 +56,26 @@ def test_bad_header_is_rejected(scratch_db, tmp_path):
     ensure_schema()
     with pytest.raises(ValueError):
         load_table(target, "20250103", "members")
+
+
+def test_rejects_unsafe_batch_id(tmp_path):
+    from pipeline.load_bronze import load_batch
+
+    with pytest.raises(ValueError):
+        load_batch(tmp_path, "x'; drop schema bronze cascade; --")
+
+
+def test_s3_download_folder_is_removed(monkeypatch, tmp_path):
+    import pipeline.land
+    import pipeline.load_bronze as lb
+
+    seen = {}
+
+    def fake_download(bucket, batch_id, local_dir, client=None):
+        seen["dir"] = local_dir
+        (tmp_path / "marker").write_text("x")
+
+    monkeypatch.setattr(pipeline.land, "download_batch", fake_download)
+    monkeypatch.setattr(lb, "load_batch", lambda d, b: {})
+    lb.main(["--batch-id", "20250104", "--from-s3"])
+    assert not os.path.exists(seen["dir"])

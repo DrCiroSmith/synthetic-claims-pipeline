@@ -28,9 +28,9 @@ I made the generator produce the kinds of problems real claims extracts have, so
 
 - **Reversals and replacements.** About 3% of paid lines are reversed. A reversal is its own row with its own key (`claim_id-line-1`) that points back to the original (`claim_id-line-0`) and carries the negative amounts. About half of reversed lines get a corrected replacement (`claim_id-line-2`). Silver nets all events of a line into its final state, so a reversed line nets to zero and a replaced line nets to the replacement.
 - **Checksum valid NPIs.** Provider NPIs are random 10 digit numbers whose last digit is the Luhn check digit over `80840` plus the first 9 digits, the same rule CMS uses. The check is implemented twice, in Python (`pipeline/npi.py`) and in SQL (`dbt/claims/macros/npi_is_valid.sql`), and both are tested. These numbers are not looked up anywhere; any match with a real NPI is a coincidence.
-- **Messy rows on purpose.** Exact duplicate lines, stray whitespace and lower case codes, claims for unknown members, and claims whose NPI fails the check digit. Bad claims are not dropped silently: `int_claims_validated` flags them with a reason and `rpt_data_quality` counts them.
+- **Messy rows on purpose.** Exact duplicate lines, stray whitespace and lower case codes, claims for unknown members, claims whose NPI fails the check digit, and claims dated outside the member's coverage. Bad claims are not dropped silently: `int_claims_validated` flags them with a reason and `rpt_data_quality` counts them.
 
-The default run is laptop sized: 2,000 members, 300 providers, 20,000 claims and about 45,000 claim line events. It finishes in seconds.
+The default run is laptop sized: 2,000 members, 300 providers, 20,000 claims and about 46,000 claim line events. It finishes in seconds.
 
 ## Run it with Docker
 
@@ -58,7 +58,7 @@ select * from gold.rpt_data_quality;
 
 ## Run it without Docker
 
-Requires Python 3.12, a Postgres you can reach, and the `psql` client. The connection comes from the standard `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD` and `PGDATABASE` variables.
+Requires Python 3.12, dbt 1.10 or newer (installed by `requirements.txt`), a Postgres you can reach, and the `psql` client. The connection comes from the standard `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD` and `PGDATABASE` variables.
 
 ```bash
 pip install -r requirements.txt
@@ -72,10 +72,10 @@ cd dbt/claims && dbt build --profiles-dir .
 | Where | What it checks |
 |---|---|
 | `tests/test_npi.py` | Check digit against the CMS published example, rejection of bad values, every single digit change caught |
-| `tests/test_generate.py` | Same seed gives byte identical files, header contract, unique valid provider NPIs, reversal keys and mirrored amounts, net paid never negative, injected mess is present |
-| `tests/test_bronze_load.py` | Row counts land exactly, a rerun of the same batch is skipped, a file with the wrong header is rejected (runs in its own throwaway database) |
+| `tests/test_generate.py` | Same seed gives byte identical files, header contract, unique valid provider NPIs, reversal keys and mirrored amounts, net paid never negative, clean claims fall inside member coverage, injected mess is present |
+| `tests/test_bronze_load.py` | Row counts land exactly, a rerun of the same batch is skipped, a file with the wrong header is rejected, unsafe batch ids are refused, the MinIO download folder is cleaned up (database tests run in their own throwaway database) |
 | dbt schema tests | Uniqueness, not null, accepted values and relationships on every key; custom `valid_npi`, `non_negative` and `unique_combination` generic tests |
-| dbt singular tests | Every reversal mirrors its original; gold net paid reconciles exactly to silver for validated claims |
+| dbt singular tests | Every reversal mirrors its original; gold net paid reconciles exactly to silver and to PMPM; no gold service falls outside member coverage; reloading a batch is not counted as duplication |
 
 ```bash
 python -m pytest -q
@@ -118,7 +118,7 @@ GitHub Actions runs pytest, a full generate and load, and `dbt build` against a 
 
 **`gold.mart_provider_spend`**: per provider: claims, claim lines, paid amount, paid per claim.
 
-**`gold.rpt_data_quality`**: counts of quarantined claims by reason, duplicate claim line rows seen in bronze, and reversed lines.
+**`gold.rpt_data_quality`**: counts of quarantined claims by reason, duplicate claim line rows inside the latest batch, and reversed lines.
 
 ### Silver
 
@@ -127,7 +127,7 @@ GitHub Actions runs pytest, a full generate and load, and `dbt build` against a 
 | `stg_members`, `stg_providers`, `stg_claims` | One row per business key | Latest batch wins; codes trimmed and upper cased; types cast |
 | `stg_claim_lines` | One row per adjudication event (`claim_line_key`) | Exact duplicates removed; reversals keep their own key |
 | `int_claim_lines_netted` | One row per claim line | Events netted into the final state |
-| `int_claims_validated` | One row per claim | `member_found`, `provider_found`, `npi_is_valid`, `quarantine_reason`, `is_quarantined` |
+| `int_claims_validated` | One row per claim | `member_found`, `provider_found`, `npi_is_valid`, `within_coverage`, `quarantine_reason` (INVALID_NPI, UNKNOWN_PROVIDER, UNKNOWN_MEMBER, OUTSIDE_COVERAGE), `is_quarantined` |
 
 ### Landing files
 
