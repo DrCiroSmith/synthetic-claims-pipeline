@@ -82,7 +82,7 @@ python -m pytest -q
 cd dbt/claims && dbt test --profiles-dir .
 ```
 
-GitHub Actions runs pytest, a full generate and load, and `dbt build` against a Postgres service on every push.
+GitHub Actions runs pytest, a full generate and load, and `dbt build` against the runner's PostgreSQL on every push.
 
 ## Data dictionary
 
