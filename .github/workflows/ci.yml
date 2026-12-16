@@ -7,10 +7,7 @@ on:
 jobs:
   pipeline:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
-        env:
+    env:
           POSTGRES_USER: claims
           POSTGRES_PASSWORD: claims
           POSTGRES_DB: claims
@@ -27,7 +24,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Start the runner's own PostgreSQL (no Docker Hub pull)
+        run: |
+          sudo systemctl start postgresql.service
+          pg_isready -h localhost -t 30
+          sudo -u postgres psql -c "create role claims login superuser password 'claims'"
+          sudo -u postgres createdb -O claims claims
       - run: pip install -r requirements.txt
       - name: Unit and integration tests
         run: python -m pytest -q
