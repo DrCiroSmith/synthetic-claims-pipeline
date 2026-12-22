@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
@@ -13,13 +13,20 @@ const METALS = [
 /** Three metal medallions, one per data layer. Loaded lazily; still when reduced motion is on. */
 export default function Medallions() {
   const host = useRef<HTMLDivElement>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const el = host.current;
     if (!el) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch {
+      setFailed(true);
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -80,6 +87,8 @@ export default function Medallions() {
     };
   }, []);
 
+  if (failed) return <FlatMedallions />;
+
   return (
     <div
       ref={host}
@@ -87,5 +96,20 @@ export default function Medallions() {
       aria-label="Bronze, silver and gold medallions, one for each data layer"
       className="h-full w-full [&>canvas]:h-full [&>canvas]:w-full"
     />
+  );
+}
+
+/** Static fallback when WebGL is not available. */
+export function FlatMedallions() {
+  const fills = ["#b7784a", "#c9ced6", "#d1a24a"];
+  return (
+    <svg viewBox="0 0 700 260" role="img" aria-label="Bronze, silver and gold medallions, one for each data layer" className="h-full w-full">
+      {fills.map((f, i) => (
+        <g key={f} transform={`translate(${130 + i * 220} 130)`}>
+          <circle r="96" fill={f} />
+          <circle r="82" fill="none" stroke="#1c1814" strokeOpacity="0.18" strokeWidth="3" />
+        </g>
+      ))}
+    </svg>
   );
 }

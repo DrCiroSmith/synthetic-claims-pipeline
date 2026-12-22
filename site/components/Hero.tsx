@@ -2,10 +2,21 @@
 
 import dynamic from "next/dynamic";
 import { motion, useReducedMotion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { REPO } from "./asset";
 
 const Medallions = dynamic(() => import("./Medallions"), { ssr: false });
+
+/** Keeps a 3D failure from taking the whole page down. */
+class Guard extends Component<{ children: ReactNode }, { broken: boolean }> {
+  state = { broken: false };
+  static getDerivedStateFromError() {
+    return { broken: true };
+  }
+  render() {
+    return this.state.broken ? null : this.props.children;
+  }
+}
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -76,7 +87,11 @@ export default function Hero() {
         {...(reduce ? {} : { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 1.6, delay: 0.45 } })}
         className="mt-24 aspect-[16/7] w-full border-y border-rule"
       >
-        {show3d ? <Medallions /> : null}
+        {show3d ? (
+          <Guard>
+            <Medallions />
+          </Guard>
+        ) : null}
       </motion.div>
       <ol className="mt-6 grid grid-cols-3 text-center text-xs uppercase tracking-[0.24em] text-muted">
         <li>Bronze: raw</li>

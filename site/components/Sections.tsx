@@ -87,10 +87,9 @@ export function Proof() {
           </div>
           <dl className="grid grid-cols-2 gap-x-8 gap-y-12 md:col-span-5">
             {stats.map((s) => (
-              <div key={s.label} className="border-t border-ink pt-4">
-                <dt className="sr-only">{s.label}</dt>
-                <dd className="font-display text-4xl tracking-tight">{s.value}</dd>
-                <dd className="mt-2 text-sm leading-snug text-muted">{s.label}</dd>
+              <div key={s.label} className="flex flex-col border-t border-ink pt-4">
+                <dt className="order-2 mt-2 text-sm leading-snug text-muted">{s.label}</dt>
+                <dd className="order-1 font-display text-4xl tracking-tight">{s.value}</dd>
               </div>
             ))}
           </dl>
