@@ -65,7 +65,7 @@ export default function Hero() {
       <div className="mt-12 grid gap-10 md:grid-cols-12">
         <motion.p {...rise(0.2)} className="text-lg leading-relaxed text-muted md:col-span-6 md:text-xl">
           An end to end claims pipeline: MinIO landing, a PostgreSQL bronze, silver and gold medallion, dbt models,
-          and an Airflow schedule. Every layer is tested, and the money adds up to the cent.
+          and an Airflow DAG ready to schedule it. dbt tests and pytest check every layer in CI, and the money adds up to the cent.
         </motion.p>
         <motion.div {...rise(0.3)} className="flex flex-wrap items-start gap-4 md:col-span-5 md:col-start-8 md:justify-end">
           <a

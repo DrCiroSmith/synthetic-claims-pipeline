@@ -40,8 +40,8 @@ const features = [
   },
   {
     span: "md:col-span-4",
-    title: "Scheduled daily",
-    body: "An Airflow DAG runs generate, land in MinIO, load bronze, dbt run and dbt test, in that order.",
+    title: "Ready to schedule",
+    body: "An Airflow DAG lays out generate, land in MinIO, load bronze, dbt run and dbt test. CI runs the pipeline on every push; the DAG itself has not been run yet.",
   },
 ];
 
@@ -74,7 +74,7 @@ export function Proof() {
   return (
     <section aria-labelledby="proof" className="border-t border-rule">
       <div className="mx-auto max-w-7xl px-6 py-24 md:px-10">
-        <Heading kicker="02, Proof" title="Every number on this page comes from the gold layer." id="proof" />
+        <Heading kicker="02, Proof" title="Every number on this page comes from the pipeline's own run." id="proof" />
         <div className="mt-24 grid gap-12 md:grid-cols-12">
           <div className="md:col-span-7">
             <p className="font-display text-[clamp(3rem,8vw,7.5rem)] font-light leading-none tracking-[-0.03em]">
@@ -132,7 +132,7 @@ const tiers = [
   {
     name: "Full stack",
     note: "Docker",
-    body: "MinIO, PostgreSQL, dbt and Airflow on one machine.",
+    body: "A compose file for MinIO, PostgreSQL, dbt and Airflow. Not yet run end to end.",
     code: "cp .env.example .env\ndocker compose up -d --build",
   },
   {
