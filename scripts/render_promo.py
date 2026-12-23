@@ -128,7 +128,7 @@ def make_coin(r, metal, letter):
 
 def pmpm_chart(path, W=1800, H=760):
     """Cost per member per month as three small multiples on the page's cream.
-    Each panel draws one plan in ink over the other two in grey; axis $100 to $200."""
+    Each panel draws one plan in ink over the other two in grey; axis $0 to $300."""
     fonts = Path(__file__).resolve().parent / "fonts"
     serif = str(fonts / "InstrumentSerif-Regular.ttf")
     sans = str(fonts / "InstrumentSans-Regular.ttf")
@@ -148,7 +148,7 @@ def pmpm_chart(path, W=1800, H=760):
     f_a = ImageFont.truetype(sans, 18 * ss)
     M, gap = 80, 64
     d.text((M * ss, 92 * ss), "Cost per member per month, 2025", font=f_t, fill=ink, anchor="ls")
-    d.text((M * ss, 132 * ss), "Paid amount per enrolled member, by plan type. Synthetic data. Axis from $100 to $200.",
+    d.text((M * ss, 132 * ss), "Paid amount per enrolled member, by plan type. Synthetic data. Axis starts at $0.",
            font=f_s, fill=muted, anchor="ls")
     pw = (W - 2 * M - 2 * gap) / 3
     top, bottom = 200, H - 70
@@ -160,8 +160,8 @@ def pmpm_chart(path, W=1800, H=760):
         d.text(((x0 + pw) * ss, (top + 52) * ss), f"${data[plan][11]:,.2f}", font=f_v, fill=ink, anchor="rs")
         cl, cr, ct, cb = x0 + 52, x0 + pw - 8, top + 96, bottom - 34
         X = lambda i: cl + i * (cr - cl) / 11
-        Y = lambda v: ct + (200 - v) * (cb - ct) / 100
-        for g in (100, 150, 200):
+        Y = lambda v: ct + (300 - v) * (cb - ct) / 300
+        for g in (0, 100, 200, 300):
             d.line([(cl * ss, Y(g) * ss), (cr * ss, Y(g) * ss)], fill=rule, width=ss)
             d.text(((cl - 10) * ss, Y(g) * ss), f"${g}", font=f_a, fill=muted, anchor="rm")
         for other in plans:

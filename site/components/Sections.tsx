@@ -81,10 +81,10 @@ export function Bento() {
 }
 
 const stats = [
-  { value: "45,679", label: "claim lines landed in bronze" },
-  { value: "238", label: "duplicate rows removed" },
-  { value: "128", label: "claims quarantined, each with a reason" },
-  { value: "70", label: "tests passing in CI: 48 dbt and 22 pytest" },
+  { value: "45,442", label: "claim lines landed in bronze" },
+  { value: "242", label: "duplicate rows removed" },
+  { value: "122", label: "claims quarantined, each with a reason" },
+  { value: "71", label: "tests passing in CI: 48 dbt and 23 pytest" },
 ];
 
 export function Proof() {
@@ -95,10 +95,10 @@ export function Proof() {
         <div className="mt-24 grid gap-12 lg:grid-cols-12">
           <div className="min-w-0 lg:col-span-7">
             <p className="font-display text-[clamp(3rem,8vw,7.5rem)] font-light leading-none tracking-[-0.03em]">
-              $2,985,653.29
+              $2,937,227.30
             </p>
             <p className="mt-6 max-w-md text-lg text-muted">
-              Net paid for one synthetic month, reconciled to the cent across the fact table, silver and the PMPM mart.
+              Net paid for 2025 in one synthetic batch, reconciled to the cent across the fact table, silver and the PMPM mart.
               A dbt test fails the build if they ever drift apart.
             </p>
           </div>
@@ -138,7 +138,7 @@ export function Proof() {
           </h3>
           <p className="max-w-xl text-muted lg:col-span-6 lg:col-start-7">
             Paid amount per enrolled member, by plan type, from the PMPM mart. Each panel shows one plan in ink against the
-            other two in grey. The axis runs from $100 to $200. Synthetic data.
+            other two in grey. The axis starts at $0. Claim volume per member follows CMS 2023 spending per enrollee by payer. Synthetic data.
           </p>
         </div>
         <div className="mt-12">

@@ -4,13 +4,13 @@ import { useState } from "react";
 import pmpm from "./pmpm.json";
 
 /* Small multiples: one panel per plan, that plan in ink, the other two as quiet context.
-   Every value comes from gold.mart_pmpm (synthetic data). Shared axis: $100 to $200. */
+   Every value comes from gold.mart_pmpm (synthetic data). Shared axis from $0 to $300. */
 
 const W = 320;
 const H = 170;
 const PAD = { l: 34, r: 12, t: 12, b: 26 };
-const Y0 = 100;
-const Y1 = 200;
+const Y0 = 0;
+const Y1 = 300;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 const x = (i: number) => PAD.l + (i * (W - PAD.l - PAD.r)) / 11;
@@ -38,7 +38,7 @@ function Panel({ idx }: { idx: number }) {
         aria-label={`${s.plan} cost per member per month in 2025, from ${money(s.values[0])} in January to ${money(s.values[11])} in December`}
         onMouseLeave={() => setHover(null)}
       >
-        {[100, 150, 200].map((g) => (
+        {[0, 100, 200, 300].map((g) => (
           <g key={g}>
             <line x1={PAD.l} x2={W - PAD.r} y1={y(g)} y2={y(g)} stroke="var(--color-rule)" strokeWidth={1} />
             <text x={PAD.l - 6} y={y(g)} dy="0.32em" textAnchor="end" className="fill-muted text-[10px]">

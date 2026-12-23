@@ -29,6 +29,12 @@ ZIPS = ["33166", "33172", "33144", "33126", "33130", "33139", "33309", "33401",
         "32801", "33602", "32202", "33901"]
 PLANS = [("COMMERCIAL", 0.55), ("MEDICARE", 0.25), ("MEDICAID", 0.20)]
 PLAN_SHARE_PAID = {"COMMERCIAL": 0.80, "MEDICARE": 0.80, "MEDICAID": 1.00}
+# Relative claim volume per member, so cost per member keeps a realistic order across plans.
+# Calibrated to CMS National Health Expenditure Accounts, 2023: spending per enrollee is about
+# $15,800 for Medicare ($1,029.8B / 65.1M), $9,500 for Medicaid ($871.7B / 91.7M) and $7,100 for
+# private insurance ($1,464.6B / 207.3M). That is 2.24x and 1.35x private. With the paid shares
+# above, Medicare needs 2.24x the commercial claim volume and Medicaid 1.08x. Data stays synthetic.
+PLAN_UTILIZATION = {"COMMERCIAL": 1.00, "MEDICARE": 2.24, "MEDICAID": 1.08}
 SPECIALTIES = ["FAMILY MEDICINE", "INTERNAL MEDICINE", "PEDIATRICS", "CARDIOLOGY",
                "ORTHOPEDICS", "DERMATOLOGY", "RADIOLOGY", "PHYSICAL THERAPY"]
 ORG_SPECIALTIES = ["HOSPITAL", "URGENT CARE", "LABORATORY", "IMAGING CENTER"]
@@ -116,8 +122,12 @@ def make_claims(rng, members, providers, n_claims, messy=True):
     eligible = [m for m in members
                 if m["coverage_start"] <= YEAR_END.isoformat()
                 and (not m["coverage_end"] or m["coverage_end"] >= YEAR_START.isoformat())]
+    cum, total = [], 0.0
+    for m in eligible:
+        total += PLAN_UTILIZATION[m["plan_type"].strip().upper()]
+        cum.append(total)
     for c in range(1, n_claims + 1):
-        member = rng.choice(eligible)
+        member = rng.choices(eligible, cum_weights=cum)[0]
         provider = rng.choice(providers)
         cov_start = dt.date.fromisoformat(member["coverage_start"])
         cov_end = dt.date.fromisoformat(member["coverage_end"]) if member["coverage_end"] else YEAR_END

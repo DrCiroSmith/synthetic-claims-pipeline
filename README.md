@@ -15,9 +15,11 @@ All data is synthetic. There is no real patient, member or provider information 
 
 ## What it produces
 
-Every number in the animation above comes from the default run (seed 42): 45,679 claim line events land in bronze, 238 duplicate rows and 1,187 reversals are handled in silver, 128 claims are quarantined with a reason, and 43,375 clean lines reach gold. Gold net paid ($2,985,653.29) matches silver and the PMPM mart to the cent.
+The default run (seed 42) produces these numbers: 45,442 claim line events land in bronze, 242 duplicate rows and 1,219 reversals are handled in silver, 122 claims are quarantined with a reason, and 43,098 clean lines reach gold. Gold net paid for 2025 ($2,937,227.30) matches silver and the PMPM mart to the cent.
 
-![Paid per member per month by plan type, 2025](docs/media/pmpm.png)
+Claim volume per member differs by plan so that cost per member keeps a realistic order: Medicare highest, then Medicaid, then commercial. The ratios follow 2023 spending per enrollee in the CMS National Health Expenditure Accounts ([totals](https://www.hhs.gov/guidance/document/national-health-expenditure-nhe-fact-sheet), [enrollment](https://www.healthaffairs.org/cms/10.1377/he20241230.971146/asset/nhe23-press-event-final.pdf)). The data itself stays synthetic.
+
+![Cost per member per month by plan type, 2025](docs/media/pmpm.png)
 
 The animation and thumbnails are drawn from the pipeline's tables by `scripts/render_film.py`, and this chart by `scripts/render_promo.py` (both need Pillow, NumPy and ffmpeg; not part of the pipeline itself).
 
