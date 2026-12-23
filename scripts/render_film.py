@@ -556,7 +556,7 @@ class Film:
             self.tabular(layer, M, by, big, self.big_font, INK, a3, name="big")
             cap_y = by + self.f_cap.size * 2.1
             ca = win(t, 8.3, 8.9) * a3
-            self.text(layer, (M, cap_y), "Net paid for one synthetic month,", self.f_cap, MUTED, ca, name="cap1")
+            self.text(layer, (M, cap_y), "Net paid across 2025, one synthetic batch,", self.f_cap, MUTED, ca, name="cap1")
             self.text(layer, (M, cap_y + self.f_cap.size * 1.45), "reconciled across gold, silver and the PMPM mart.",
                       self.f_cap, MUTED, ca, name="cap2")
             ta3 = win(t, 8.2, 8.8) * a3
