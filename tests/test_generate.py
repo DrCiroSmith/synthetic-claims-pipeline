@@ -109,3 +109,21 @@ def test_messy_claims_outside_coverage_are_rare_but_present(batch):
     target, counts = batch
     out = _outside_coverage(target)
     assert 0 < out < counts["claims"] * 0.01
+
+
+def test_claim_volume_follows_plan_utilization():
+    """Medicare members carry the most claims per member, then Medicaid, then commercial."""
+    import random
+    from collections import Counter
+    from pipeline import generate as g
+
+    rng = random.Random(7)
+    members = [{**m, "plan_type": m["plan_type"].strip().upper()} for m in g.make_members(rng, 3000)]
+    providers = g.make_providers(rng, 50)
+    claims, _ = g.make_claims(rng, members, providers, 30000, messy=False)
+    plan_of = {m["member_id"]: m["plan_type"] for m in members}
+    per_plan = Counter(plan_of[c["member_id"]] for c in claims)
+    heads = Counter(m["plan_type"] for m in members)
+    rate = {p: per_plan[p] / heads[p] for p in heads}
+    assert rate["MEDICARE"] > rate["MEDICAID"] > rate["COMMERCIAL"]
+    assert 1.9 < rate["MEDICARE"] / rate["COMMERCIAL"] < 2.6
