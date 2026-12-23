@@ -19,7 +19,7 @@ Every number in the animation above comes from the default run (seed 42): 45,679
 
 ![Paid per member per month by plan type, 2025](docs/media/pmpm.png)
 
-The animation, the thumbnails and this chart are drawn from the gold tables by `scripts/render_promo.py` (needs Pillow, NumPy and ffmpeg; not part of the pipeline itself).
+The animation and thumbnails are drawn from the pipeline's tables by `scripts/render_film.py`, and this chart by `scripts/render_promo.py` (both need Pillow, NumPy and ffmpeg; not part of the pipeline itself).
 
 ## Architecture
 
@@ -164,7 +164,7 @@ dbt/claims/          dbt project: staging, intermediate, marts, macros, tests
 airflow/dags/        Airflow DAG
 docker/              Airflow image, Postgres init script
 tests/               pytest suite
-scripts/             render_promo.py: animation, thumbnails and README chart
+scripts/             render_film.py: animation and thumbnails; render_promo.py: README chart
 docs/media/          README animation, chart and thumbnail
 ```
 
