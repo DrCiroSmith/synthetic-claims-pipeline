@@ -126,58 +126,56 @@ def make_coin(r, metal, letter):
     return arr[..., :3], arr[..., 3:], diag
 
 
-def pmpm_chart(path, W=1600, H=820):
-    """Paid per member per month by plan type, in the same style as the video."""
+def pmpm_chart(path, W=1800, H=760):
+    """Cost per member per month as three small multiples on the page's cream.
+    Each panel draws one plan in ink over the other two in grey; axis $100 to $200."""
+    fonts = Path(__file__).resolve().parent / "fonts"
+    serif = str(fonts / "InstrumentSerif-Regular.ttf")
+    sans = str(fonts / "InstrumentSans-Regular.ttf")
     rows = query("select month, plan_type, pmpm from gold.mart_pmpm order by month, plan_type")
-    plans = sorted({r[1] for r in rows})
-    data = {p: [None] * 12 for p in plans}
+    data = {}
     for m, p, v in rows:
-        data[p][int(m[5:7]) - 1] = float(v)
-    colors = [(51, 140, 237), (231, 102, 36), (0, 168, 136)]
-    s = H / 820
-    y = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]
-    bg = INK_TOP * (1 - y) + INK_BOT * y
-    img = Image.fromarray((np.clip(bg * np.ones((1, W, 1)), 0, 1) * 255).astype(np.uint8), "RGB")
+        data.setdefault(p.title(), [None] * 12)[int(m[5:7]) - 1] = float(v)
+    plans = sorted(data, key=lambda p: -data[p][11])
+    cream, ink, muted, rule, ghost = (244, 239, 230), (28, 24, 20), (107, 98, 87), (216, 207, 193), (201, 191, 174)
     ss = 3
-    big = img.resize((W * ss, H * ss))
-    d = ImageDraw.Draw(big)
-    left, right, top, bottom = 140 * s, 230 * s, 190 * s, 90 * s
-    pw, ph = W - left - right, H - top - bottom
-    vmax = max(v for vals in data.values() for v in vals if v is not None)
-    ytop = (int(vmax // 50) + 1) * 50
-    X = [left + i * pw / 11 for i in range(12)]
-
-    def Y(v):
-        return top + ph - v / ytop * ph
-
-    for t in range(0, ytop + 1, 50):
-        d.line([(left * ss, Y(t) * ss), ((left + pw) * ss, Y(t) * ss)], fill=(40, 56, 82), width=ss)
-    for i, p in enumerate(plans):
-        pts = [(X[j] * ss, Y(v) * ss) for j, v in enumerate(data[p]) if v is not None]
-        d.line(pts, fill=colors[i], width=int(3 * s * ss), joint="curve")
-        x, yv = pts[-1]
-        rr = 7 * s * ss
-        d.ellipse([x - rr, yv - rr, x + rr, yv + rr], fill=colors[i], outline=(10, 18, 34), width=int(3 * s * ss))
-    img = big.resize((W, H), Image.LANCZOS)
+    img = Image.new("RGB", (W * ss, H * ss), cream)
     d = ImageDraw.Draw(img)
-    f_t = ImageFont.truetype(SERIF, int(46 * s))
-    f_s = ImageFont.truetype(SANS_LIGHT, int(22 * s))
-    f_a = ImageFont.truetype(SANS_LIGHT, int(19 * s))
-    f_v = ImageFont.truetype(SANS_MED, int(22 * s))
-    d.text((left, 70 * s), "Paid per member per month, 2025", font=f_t, fill=IVORY)
-    d.text((left, 128 * s), "gold.mart_pmpm by plan type, synthetic data, seed 42", font=f_s, fill=MUTED)
-    for t in range(0, ytop + 1, 50):
-        d.text((left - 18 * s, Y(t)), f"${t}", font=f_a, fill=MUTED, anchor="rm")
-    for i, m in enumerate(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]):
-        d.text((X[i], top + ph + 34 * s), m, font=f_a, fill=MUTED, anchor="mm")
-    ends = sorted([[Y(data[p][11]), p, data[p][11], colors[i]] for i, p in enumerate(plans)])
-    for k in range(1, len(ends)):
-        ends[k][0] = max(ends[k][0], ends[k - 1][0] + 58 * s)
-    for yv, p, v, c in ends:
-        d.rounded_rectangle([left + pw + 26 * s, yv - 14 * s, left + pw + 44 * s, yv - 10 * s], 2, fill=c)
-        d.text((left + pw + 52 * s, yv - 12 * s), p.title(), font=f_a, fill=MUTED, anchor="lm")
-        d.text((left + pw + 26 * s, yv + 14 * s), f"${v:,.2f}", font=f_v, fill=IVORY, anchor="lm")
-    img.save(path, optimize=True)
+    f_t = ImageFont.truetype(serif, 54 * ss)
+    f_n = ImageFont.truetype(serif, 40 * ss)
+    f_v = ImageFont.truetype(serif, 48 * ss)
+    f_s = ImageFont.truetype(sans, 22 * ss)
+    f_a = ImageFont.truetype(sans, 18 * ss)
+    M, gap = 80, 64
+    d.text((M * ss, 92 * ss), "Cost per member per month, 2025", font=f_t, fill=ink, anchor="ls")
+    d.text((M * ss, 132 * ss), "Paid amount per enrolled member, by plan type. Synthetic data. Axis from $100 to $200.",
+           font=f_s, fill=muted, anchor="ls")
+    pw = (W - 2 * M - 2 * gap) / 3
+    top, bottom = 200, H - 70
+    months = ["Jan", "Jun", "Dec"]
+    for k, plan in enumerate(plans):
+        x0 = M + k * (pw + gap)
+        d.line([(x0 * ss, top * ss), ((x0 + pw) * ss, top * ss)], fill=ink, width=2 * ss)
+        d.text((x0 * ss, (top + 52) * ss), plan, font=f_n, fill=ink, anchor="ls")
+        d.text(((x0 + pw) * ss, (top + 52) * ss), f"${data[plan][11]:,.2f}", font=f_v, fill=ink, anchor="rs")
+        cl, cr, ct, cb = x0 + 52, x0 + pw - 8, top + 96, bottom - 34
+        X = lambda i: cl + i * (cr - cl) / 11
+        Y = lambda v: ct + (200 - v) * (cb - ct) / 100
+        for g in (100, 150, 200):
+            d.line([(cl * ss, Y(g) * ss), (cr * ss, Y(g) * ss)], fill=rule, width=ss)
+            d.text(((cl - 10) * ss, Y(g) * ss), f"${g}", font=f_a, fill=muted, anchor="rm")
+        for other in plans:
+            if other != plan:
+                d.line([(X(i) * ss, Y(v) * ss) for i, v in enumerate(data[other])], fill=ghost, width=int(2.2 * ss), joint="curve")
+        pts = [(X(i) * ss, Y(v) * ss) for i, v in enumerate(data[plan])]
+        d.line(pts, fill=ink, width=3 * ss, joint="curve")
+        ex, ey = pts[-1]
+        d.ellipse([ex - 9 * ss, ey - 9 * ss, ex + 9 * ss, ey + 9 * ss], fill=cream)
+        d.ellipse([ex - 6 * ss, ey - 6 * ss, ex + 6 * ss, ey + 6 * ss], fill=ink)
+        for i, mo in zip((0, 5, 11), months):
+            d.text((X(i) * ss, (cb + 30) * ss), mo, font=f_a, fill=muted, anchor={0: "ls", 5: "ms", 11: "rs"}[i])
+        d.text(((x0 + pw) * ss, (top + 80) * ss), "December", font=f_a, fill=muted, anchor="rs")
+    img.resize((W, H), Image.LANCZOS).save(path, optimize=True)
 
 
 class Scene:

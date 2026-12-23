@@ -54,7 +54,7 @@ The default run is laptop sized: 2,000 members, 300 providers, 20,000 claims and
 Requires Docker with Compose.
 
 ```bash
-cp .env.example .env
+cp .env.example .env   # optional: docker-compose.yml has the same defaults built in
 docker compose up -d --build
 ```
 
