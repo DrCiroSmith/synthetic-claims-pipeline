@@ -49,6 +49,8 @@ section, footer { padding-inline: var(--gutter); }
 .results-total { display: none; }
 .synthetic { font-weight: 600; margin-top: 10px; }
 .tools { color: var(--muted); font-size: 1rem; }
+/* Lines break in the same place before and after the font loads, so nothing jumps. */
+.scale span, .tools span { display: inline-block; }
 
 .sheet { position: relative; z-index: 1; margin: 22px calc(-1 * var(--gutter)) 0; animation: feed 900ms var(--turn) both; }
 .sheet-paper {
@@ -179,9 +181,9 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; min-widt
   .sheet { margin-inline: 0; }
   .scale { display: none; }
   .results-total { display: block; }
-  .after { flex-wrap: nowrap; align-items: flex-end; align-items: last baseline; }
-  .after dt { line-height: 1.3; }
-  .after dt span { display: block; }
+  .after { flex-wrap: nowrap; align-items: flex-end; }
+  .after dt { line-height: 1.3; padding-bottom: 0.6em; }
+  .after dt span { display: block; text-wrap: balance; }
   .after dd { flex: none; }
   .ledger .date { display: table-cell; width: 7em; padding-left: calc(var(--gutter) + 6px); color: var(--muted); }
   .ledger .amount { padding-left: 0; }

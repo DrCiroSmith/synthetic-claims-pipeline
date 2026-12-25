@@ -12,9 +12,14 @@ export default function Hero() {
       </nav>
       <div className="hero-text">
         <h1>I built a pipeline that catches payment errors in healthcare claims and gets the total right.</h1>
-        <p className="scale">{money(page.netPaid.facts)} in simulated payments, matching in all three reporting steps.</p>
+        <p className="scale">
+          <span>{money(page.netPaid.facts)} in simulated payments,</span> <span>matching in all three reporting steps.</span>
+        </p>
         <p className="synthetic">Synthetic data demonstration</p>
-        <p className="tools">Python, PostgreSQL and dbt, with {page.checks.dbt + page.checks.python} automated checks on every push.</p>
+        <p className="tools">
+          <span>Python, PostgreSQL and dbt, with</span>{" "}
+          <span>{page.checks.dbt + page.checks.python} automated checks on every push.</span>
+        </p>
       </div>
       <Report />
       <dl className="results">
