@@ -8,4 +8,4 @@ logs/
 .env
 airflow-proof.md
 airflow-*.png
-task-logs/
+task-logs*

@@ -59,6 +59,7 @@ jobs:
           docker compose logs --tail 60 minio-init minio || true
           docker compose cp airflow:/opt/airflow/logs/dag_id=claims_pipeline task-logs || true
           grep -rhE "bronze\.|uploaded|Could not connect|Completed|PASS=|ERROR" task-logs | tail -60 || true
+          tar czf task-logs.tgz task-logs || true # log paths hold colons, which artifacts refuse
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -66,5 +67,5 @@ jobs:
           path: |
             airflow-proof.md
             airflow-*.png
-            task-logs
+            task-logs.tgz
           retention-days: 90
