@@ -18,7 +18,7 @@ body {
   margin: 0;
   background: var(--white);
   color: var(--ink);
-  font: 400 1.0625rem/1.6 var(--font-sans), system-ui, sans-serif;
+  font: 400 1.0625rem/1.6 var(--font-sans), Roboto, "Helvetica Neue", Arial, sans-serif;
   font-feature-settings: "tnum";
   -webkit-font-smoothing: antialiased;
 }
@@ -111,7 +111,7 @@ button:hover, .button:hover { background: var(--green); }
 button:disabled { background: var(--muted); cursor: default; }
 .walk-sheet { background: linear-gradient(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.5)), var(--white) url("./paper.webp"); padding: 20px 0 22px; margin-inline: calc(-1 * var(--gutter)); box-shadow: 0 7px 9px rgb(16 40 28 / 0.12), 0 20px 34px rgb(16 40 28 / 0.12); }
 .walk-claim { padding: 0 var(--gutter) 12px; font-weight: 560; }
-.walk-sheet li { display: grid; grid-template-columns: 4.2em 5em 1fr; gap: 14px; align-items: baseline; padding: 14px var(--gutter);  }
+.walk-sheet li { display: grid; grid-template-columns: 3.3em 4.6em 1fr; gap: 12px; align-items: baseline; padding: 14px var(--gutter);  }
 .walk-sheet li:nth-child(odd) { background: var(--bar); }
 .walk-sheet .date, .walk-sheet .note { color: var(--muted); }
 .walk-sheet .amount { position: relative; text-align: right; font-size: 1.1875rem; }
@@ -134,7 +134,7 @@ button:disabled { background: var(--muted); cursor: default; }
 .panel .month { white-space: nowrap; }
 .panel strong { margin-right: 0.3em; color: var(--ink); font-size: 1.5rem; font-weight: 560; }
 .panel svg { display: block; width: 100%; height: auto; margin-top: 12px; overflow: visible; }
-.panel text { fill: var(--muted); font-size: 13px; }
+.panel text { fill: var(--muted); font-size: 15px; }
 
 /* Engineers */
 .engineers { background: var(--page); padding-block: 72px; }
@@ -170,6 +170,8 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; min-widt
   .results dt { font-size: 1.375rem; }
   .panels { grid-template-columns: repeat(3, 1fr); gap: 28px; }
   .panel figcaption { display: grid; gap: 0; }
+  .panel text { font-size: 20px; }
+  .walk-sheet li { grid-template-columns: 4.2em 5em 1fr; gap: 14px; }
   .layers { grid-template-columns: repeat(3, 1fr); }
   .layers li { display: block; }
   .layers img { width: 132px; margin-bottom: 14px; }
@@ -235,6 +237,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; min-widt
   .walk-claim { padding-inline: 32px; }
   .walk-total { margin-inline: 32px; }
   .panel figcaption { display: flex; }
+  .panel text { font-size: 13px; }
   .costs-head { display: grid; grid-template-columns: 1.2fr 1fr; gap: 56px; align-items: end; }
   .costs-head p { margin: 0; }
   .layers { gap: 56px; margin-top: 48px; }
