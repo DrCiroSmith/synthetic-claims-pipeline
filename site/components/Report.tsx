@@ -49,7 +49,7 @@ export default function Report() {
           </div>
           <div className="after">
             <dt>
-              Correct total <span>for this six row example</span>
+              Correct total <span>for this six&nbsp;row&nbsp;example</span>
             </dt>
             <dd>
               {money(correct)}
