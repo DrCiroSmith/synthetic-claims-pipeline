@@ -31,6 +31,11 @@ for (const v of WIDTHS) {
       }
       await expect(page.locator(".before")).toContainText("$377.34");
       await expect(page.locator(".after")).toContainText("$165.29");
+      await expect(page.locator(".after")).toContainText("six row example");
+      // The full run's total: under the headline on phones, in the results row elsewhere.
+      const total = page.getByText("$2,937,227.30").filter({ visible: true }).first();
+      await expect(total).toBeVisible();
+      if (v.width < 700) expect((await total.boundingBox())!.y).toBeLessThan((await page.locator(".sheet").boundingBox())!.y);
       await page.screenshot({ path: `shots/${v.name}-start.png` });
     });
 

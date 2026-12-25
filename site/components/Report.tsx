@@ -48,7 +48,9 @@ export default function Report() {
             <dd>{money(arrived)}</dd>
           </div>
           <div className="after">
-            <dt>Correct total</dt>
+            <dt>
+              Correct total <span>for this six row example</span>
+            </dt>
             <dd>
               {money(correct)}
               <Pen kind="underline" />

@@ -32,8 +32,8 @@ export default function Story() {
           <h3>What went wrong</h3>
           <p>
             An early review found mistakes in my coverage checks and my duplicate count, so I fixed them and added tests.
-            Later I saw that Medicaid members cost more than Medicare members, which is not realistic. I reset claim
-            volume to match federal 2023 spending and published every number again.
+            Later I saw that Medicaid members cost more than Medicare members. That contradicted the federal 2023
+            spending figures I use as a guide, so I reset claim volume to follow them and published every number again.
           </p>
         </div>
       </div>
