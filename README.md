@@ -4,12 +4,14 @@
 ![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB)
 ![dbt 1.10+](https://img.shields.io/badge/dbt-1.10%2B-FF694B)
 ![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-4169E1)
-![Airflow 2.10](https://img.shields.io/badge/Airflow-2.10-017CEE)
+![Airflow DAG: written, not yet run](https://img.shields.io/badge/Airflow%20DAG-written%2C%20not%20yet%20run-6B7280)
 ![MIT license](https://img.shields.io/badge/license-MIT-lightgrey)
 
 ![Claim rows flowing through the bronze, silver and gold layers](docs/media/pipeline-readme.webp)
 
-A small, end to end healthcare claims pipeline I built to show how I design and test a medallion data platform: a seeded synthetic claims extract lands in object storage (MinIO), loads into a Postgres bronze layer, and dbt builds the cleaned silver layer and the gold reporting marts. Airflow runs the whole flow on a schedule, and every layer is covered by tests.
+A small, end to end healthcare claims pipeline I built to show how I design and test a medallion data platform: a seeded synthetic claims extract loads into a Postgres bronze layer, and dbt builds the cleaned silver layer and the gold reporting marts. Every layer is covered by tests, and GitHub Actions runs generate, load and build on every push.
+
+The repository also holds an Airflow DAG that schedules the same steps, with MinIO as the landing store and a Docker Compose file to start it all. Those parts are written but not yet run.
 
 All data is synthetic. There is no real patient, member or provider information anywhere in this repository.
 
@@ -53,7 +55,7 @@ The default run is laptop sized: 2,000 members, 300 providers, 20,000 claims and
 
 ## Run it with Docker
 
-Requires Docker with Compose.
+Requires Docker with Compose. This setup, with its Airflow DAG and MinIO landing step, is written but I have not run it yet. The steps under "Run it without Docker" are the ones GitHub Actions runs on every push.
 
 ```bash
 cp .env.example .env   # optional: docker-compose.yml has the same defaults built in
@@ -93,6 +95,7 @@ cd dbt/claims && dbt build --profiles-dir .
 | `tests/test_npi.py` | Check digit against the CMS published example, rejection of bad values, every single digit change caught |
 | `tests/test_generate.py` | Same seed gives byte identical files, header contract, unique valid provider NPIs, reversal keys and mirrored amounts, net paid never negative, clean claims fall inside member coverage, injected mess is present |
 | `tests/test_bronze_load.py` | Row counts land exactly, a rerun of the same batch is skipped, a file with the wrong header is rejected, unsafe batch ids are refused, the MinIO download folder is cleaned up (database tests run in their own throwaway database) |
+| `tests/test_page_numbers.py` | The six payment rows on the web page are in the generated file, add up to $377.34 as they arrive and $165.29 once corrected, and each crossed out row is wrong for the reason printed beside it |
 | dbt schema tests | Uniqueness, not null, accepted values and relationships on every key; custom `valid_npi`, `non_negative` and `unique_combination` generic tests |
 | dbt singular tests | Every reversal mirrors its original; gold net paid reconciles exactly to silver and to PMPM; no gold service falls outside member coverage; reloading a batch is not counted as duplication |
 
@@ -101,7 +104,7 @@ python -m pytest -q
 cd dbt/claims && dbt test --profiles-dir .
 ```
 
-GitHub Actions runs pytest, a full generate and load, and `dbt build` against the runner's PostgreSQL on every push.
+GitHub Actions runs pytest, a full generate and load, and `dbt build` against the runner's PostgreSQL on every push. It then checks every pipeline number on the web page against the tables (`scripts/page_numbers.py --check`), and tests the page itself in a browser at phone, tablet and laptop widths (`site/tests/`).
 
 ## Data dictionary
 
@@ -163,10 +166,12 @@ GitHub Actions runs pytest, a full generate and load, and `dbt build` against th
 pipeline/            generator, MinIO landing, bronze loader, NPI helpers
 sql/bronze.sql       bronze schema and load log
 dbt/claims/          dbt project: staging, intermediate, marts, macros, tests
-airflow/dags/        Airflow DAG
+airflow/dags/        Airflow DAG (written, not yet run)
 docker/              Airflow image, Postgres init script
 tests/               pytest suite
-scripts/             render_film.py: animation and thumbnails; render_promo.py: README chart
+scripts/             render_film.py: animation and thumbnails; render_promo.py: README chart;
+                     page_numbers.py: numbers for the web page, read from the tables
+site/                the web page (Next.js), with its numbers in site/figures/
 docs/media/          README animation, chart and thumbnail
 ```
 

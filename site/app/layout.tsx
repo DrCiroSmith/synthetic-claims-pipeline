@@ -1,31 +1,31 @@
-import type { Metadata } from "next";
-import { Fraunces, Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
 import { asset } from "@/components/asset";
 
-const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", axes: ["opsz", "SOFT"] });
-const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
-const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
+const sans = localFont({ src: "../fonts/InstrumentSans-latin.woff2", weight: "400 700", variable: "--font-sans", display: "swap" });
+
+const description =
+  "I built a pipeline that catches payment errors in healthcare claims and gets the total right. Synthetic data demonstration in Python, PostgreSQL and dbt.";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://drcirosmith.github.io"),
   title: "Synthetic Healthcare Claims Pipeline",
-  description:
-    "An end to end healthcare claims pipeline on synthetic data: MinIO, PostgreSQL, dbt and Airflow, tested at every layer.",
+  description,
   openGraph: {
     title: "Synthetic Healthcare Claims Pipeline",
-    description: "Messy claims in. Reconciled gold out. Tested at every layer.",
+    description,
     images: [{ url: asset("/media/og.jpg"), width: 1200, height: 627 }],
   },
 };
 
+export const viewport: Viewport = { themeColor: "#d3ded7" };
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${geist.variable} ${geistMono.variable}`}>
+    <html lang="en" className={sans.variable}>
       <body>
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-ink focus:px-4 focus:py-2 focus:text-cream"
-        >
+        <a href="#main" className="skip">
           Skip to content
         </a>
         {children}
