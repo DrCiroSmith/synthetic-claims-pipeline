@@ -34,3 +34,31 @@ jobs:
       - name: dbt build (models and tests)
         working-directory: dbt/claims
         run: dbt build --profiles-dir .
+      - name: Every pipeline number on the web page matches the tables
+        run: python scripts/page_numbers.py --check
+
+  page:
+    # Builds and tests the web page. It never publishes: only site.yml does, from main.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    env:
+      NEXT_PUBLIC_BASE_PATH: /synthetic-claims-pipeline
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: page-pictures
+          path: site/shots
+          retention-days: 14

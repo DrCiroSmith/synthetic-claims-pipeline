@@ -1,0 +1,145 @@
+import { expect, test, type Page } from "@playwright/test";
+import figures from "../figures/page.json";
+
+const WIDTHS = [
+  { name: "phone-360", width: 360, height: 640 },
+  { name: "phone-390", width: 390, height: 660 },
+  { name: "tablet-768", width: 768, height: 1024 },
+  { name: "laptop-1440", width: 1440, height: 900 },
+];
+const settle = (page: Page) => page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+
+for (const v of WIDTHS) {
+  test.describe(v.name, () => {
+    test.use({ viewport: { width: v.width, height: v.height } });
+
+    test("headline, synthetic line and both totals show at once, before any movement ends", async ({ page }) => {
+      await page.addInitScript(() => addEventListener("animationstart", () => document.getAnimations().forEach((a) => a.pause())));
+      await page.goto("./", { waitUntil: "domcontentloaded" });
+      const inView = [
+        page.getByRole("heading", { level: 1 }),
+        page.getByText("Synthetic data demonstration"),
+        page.locator(".before"),
+        page.locator(".after"),
+      ];
+      for (const el of inView) {
+        await expect(el).toBeVisible();
+        const b = (await el.boundingBox())!;
+        expect(b.y, "top edge").toBeGreaterThanOrEqual(0);
+        expect(b.y + b.height, "bottom edge").toBeLessThanOrEqual(v.height);
+      }
+      await expect(page.locator(".before")).toContainText("$377.34");
+      await expect(page.locator(".after")).toContainText("$165.29");
+      await page.screenshot({ path: `shots/${v.name}-start.png` });
+    });
+
+    test("fits the screen, readable text, large enough targets", async ({ page }) => {
+      await page.goto("./");
+      await settle(page);
+      const found = await page.evaluate(() => {
+        const small: string[] = [];
+        const cut: string[] = [];
+        const tiny: string[] = [];
+        for (const el of document.querySelectorAll<HTMLElement>("p, li, td, th, dt, dd, figcaption, caption, a, button, h1, h2, h3, pre, strong")) {
+          if (el.closest(".sr-only") || el.classList.contains("skip") || !el.offsetParent) continue;
+          const words = el.textContent!.trim().slice(0, 40);
+          if (parseFloat(getComputedStyle(el).fontSize) < 16) small.push(words);
+          const r = el.getBoundingClientRect();
+          if (r.right > innerWidth + 1 || r.left < -1 || el.scrollWidth > el.clientWidth + 2 && getComputedStyle(el).display !== "inline") cut.push(words);
+        }
+        for (const el of document.querySelectorAll<HTMLElement>("a, button")) {
+          if (el.classList.contains("skip") || el.closest("p")) continue; // links inside a sentence are exempt
+          const r = el.getBoundingClientRect();
+          if (r.width < 44 || r.height < 44) tiny.push(`${el.textContent} ${r.width}x${r.height}`);
+        }
+        return { small, cut, tiny, sideways: document.documentElement.scrollWidth - innerWidth };
+      });
+      expect(found.sideways).toBeLessThanOrEqual(0);
+      expect(found.small).toEqual([]);
+      expect(found.cut).toEqual([]);
+      expect(found.tiny).toEqual([]);
+      await page.locator(".layers").scrollIntoViewIfNeeded();
+      await page.waitForLoadState("networkidle");
+      await page.evaluate(() => scrollTo(0, 0));
+      await page.screenshot({ path: `shots/${v.name}-top.png` });
+      await page.screenshot({ path: `shots/${v.name}-full.png`, fullPage: true });
+    });
+  });
+}
+
+test("text contrast is at least 4.5 to 1", async ({ page }) => {
+  await page.goto("./");
+  await settle(page);
+  const low = await page.evaluate(() => {
+    const rgb = (c: string) => c.match(/[\d.]+/g)!.map(Number);
+    const lum = (c: number[]) => {
+      const [r, g, b] = c.map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const out: string[] = [];
+    for (const el of document.querySelectorAll<HTMLElement>("main *, footer *")) {
+      if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim())) continue;
+      let bg: HTMLElement | null = el;
+      while (bg && (rgb(getComputedStyle(bg).backgroundColor)[3] ?? 1) === 0) bg = bg.parentElement;
+      const back = lum(rgb(bg ? getComputedStyle(bg).backgroundColor : "rgb(255,255,255)").slice(0, 3));
+      const style = getComputedStyle(el);
+      const front = lum(rgb(el instanceof SVGElement ? style.fill : style.color).slice(0, 3));
+      const ratio = (Math.max(back, front) + 0.05) / (Math.min(back, front) + 0.05);
+      if (ratio < 4.5) out.push(`${ratio.toFixed(2)} ${el.textContent!.trim().slice(0, 30)}`);
+    }
+    return out;
+  });
+  expect(low).toEqual([]);
+});
+
+test("the payment settles to the correct total, by keyboard", async ({ page }) => {
+  await page.goto("./");
+  await expect(page.locator(".walk-total")).toContainText(`$${figures.claimLine.arrived}`);
+  await page.getByRole("button", { name: "Work it out" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".walk-total")).toContainText(`$${figures.claimLine.correct}`);
+  await expect(page.getByRole("button", { name: "Start again" })).toBeVisible();
+  await page.locator(".walk").screenshot({ path: "shots/walk-done.png" });
+});
+
+test("reduced motion: nothing moves and the walk goes straight to its end", async ({ browser }) => {
+  const page = await browser.newPage({ reducedMotion: "reduce", viewport: { width: 390, height: 660 } });
+  await page.goto("./");
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  await page.getByRole("button", { name: "Work it out" }).click();
+  await expect(page.getByRole("button", { name: "Start again" })).toBeVisible({ timeout: 500 });
+});
+
+test("simulated mid range phone: fast, steady, and no film before a tap", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 660 });
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const asked: string[] = [];
+  page.on("request", (r) => asked.push(r.url()));
+  page.on("response", (r) => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  await cdp.send("Network.enable");
+  await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: 204800, uploadThroughput: 96000 });
+  await page.addInitScript(() => {
+    Object.assign(window, { lcp: 0, cls: 0 });
+    new PerformanceObserver((l) => l.getEntries().forEach((e) => ((window as any).lcp = e.startTime))).observe({ type: "largest-contentful-paint", buffered: true });
+    new PerformanceObserver((l) => l.getEntries().forEach((e: any) => ((window as any).cls += e.hadRecentInput ? 0 : e.value))).observe({ type: "layout-shift", buffered: true });
+  });
+  await page.goto("./", { waitUntil: "networkidle" });
+  await page.waitForTimeout(2500);
+  const m = await page.evaluate(() => ({ lcp: (window as any).lcp, cls: (window as any).cls, kb: performance.getEntriesByType("resource").reduce((s, r: any) => s + r.transferSize, 0) / 1024 }));
+  console.log(`main content ${Math.round(m.lcp)} ms, layout shift ${m.cls.toFixed(3)}, ${Math.round(m.kb)} KB loaded`);
+  expect(m.lcp).toBeGreaterThan(0);
+  expect(m.lcp).toBeLessThan(2500);
+  expect(m.cls).toBeLessThanOrEqual(0.1);
+  expect(asked.filter((u) => u.endsWith(".mp4"))).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test("picture for link previews", async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 627 });
+  await page.goto("./");
+  await settle(page);
+  await page.screenshot({ path: "shots/og.jpg", type: "jpeg", quality: 88 });
+});

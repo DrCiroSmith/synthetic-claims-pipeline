@@ -1,0 +1,79 @@
+{
+ "source": "synthetic data, seed 42, batch 20251231",
+ "sample": {
+  "rows": [
+   {
+    "claim": "C0009100",
+    "date": "2025-10-23",
+    "paid": "29.30",
+    "note": "clean",
+    "wrong": false
+   },
+   {
+    "claim": "C0009153",
+    "date": "2025-07-01",
+    "paid": "171.78",
+    "note": "first payment",
+    "wrong": false
+   },
+   {
+    "claim": "C0009153",
+    "date": "2025-07-01",
+    "paid": "171.78",
+    "note": "same row sent twice",
+    "wrong": true
+   },
+   {
+    "claim": "C0009153",
+    "date": "2025-07-27",
+    "paid": "-171.78",
+    "note": "payment taken back",
+    "wrong": false
+   },
+   {
+    "claim": "C0009153",
+    "date": "2025-07-28",
+    "paid": "135.99",
+    "note": "corrected payment",
+    "wrong": false
+   },
+   {
+    "claim": "C0000351",
+    "date": "2025-03-19",
+    "paid": "40.27",
+    "note": "held: outside coverage",
+    "wrong": true
+   }
+  ],
+  "arrived": "377.34",
+  "correct": "165.29"
+ },
+ "claimLine": {
+  "arrived": "307.77",
+  "correct": "135.99"
+ },
+ "records": 45442,
+ "cleanLines": 43098,
+ "claims": 20000,
+ "held": 122,
+ "heldReasons": {
+  "badNpi": 43,
+  "unknownMember": 41,
+  "outsideCoverage": 38
+ },
+ "difference": {
+  "duplicates": 242,
+  "onHeldClaims": 283,
+  "takenBack": 1208,
+  "corrected": 611
+ },
+ "netPaid": {
+  "silver": "2937227.30",
+  "facts": "2937227.30",
+  "pmpm": "2937227.30"
+ },
+ "checks": {
+  "dbt": 48,
+  "python": 26
+ }
+}

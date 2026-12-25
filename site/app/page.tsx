@@ -1,18 +1,32 @@
-import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
-import { Bento, Proof, RunIt, Footer } from "@/components/Sections";
+import Story from "@/components/Story";
+import Walk from "@/components/Walk";
+import Costs from "@/components/Costs";
+import Engineers from "@/components/Engineers";
+import Film from "@/components/Film";
 
 export default function Page() {
   return (
     <>
-      <Nav />
       <main id="main">
         <Hero />
-        <Bento />
-        <Proof />
-        <RunIt />
+        <Story />
+        <Walk />
+        <Costs />
+        <Engineers />
+        <Film />
       </main>
-      <Footer />
+      <footer>
+        <p>Built by Roi Castrellon. All data is synthetic. No real patient information.</p>
+        <ul>
+          <li>
+            <a href="https://github.com/DrCiroSmith">GitHub</a>
+          </li>
+          <li>
+            <a href="https://www.linkedin.com/in/roicast">LinkedIn</a>
+          </li>
+        </ul>
+      </footer>
     </>
   );
 }
