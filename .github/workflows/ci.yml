@@ -62,6 +62,3 @@ jobs:
           name: page-pictures
           path: site/shots
           retention-days: 14
-      - name: Print the pictures (temporary, for review)
-        if: always() && github.event_name == 'pull_request'
-        run: tar -cf - shots | base64 -w 4000 | sed 's/^/PIC:/'
