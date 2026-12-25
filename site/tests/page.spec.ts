@@ -5,6 +5,7 @@ const WIDTHS = [
   { name: "phone-360", width: 360, height: 640 },
   { name: "phone-390", width: 390, height: 660 },
   { name: "tablet-768", width: 768, height: 1024 },
+  { name: "laptop-1280", width: 1280, height: 680 },
   { name: "laptop-1440", width: 1440, height: 900 },
 ];
 const settle = (page: Page) => page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
@@ -36,7 +37,7 @@ for (const v of WIDTHS) {
     test("fits the screen, readable text, large enough targets", async ({ page }) => {
       await page.goto("./");
       await settle(page);
-      await page.locator(".layers").scrollIntoViewIfNeeded();
+      await page.evaluate(() => Promise.all([...document.images].map((i) => ((i.loading = "eager"), i.decode()))));
       await page.waitForLoadState("networkidle");
       await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
       await page.screenshot({ path: `shots/${v.name}-top.png` });
@@ -129,10 +130,14 @@ test("simulated mid range phone: fast, steady, and no film before a tap", async 
     new PerformanceObserver((l) => l.getEntries().forEach((e) => ((window as any).lcp = e.startTime))).observe({ type: "largest-contentful-paint", buffered: true });
     new PerformanceObserver((l) => l.getEntries().forEach((e: any) => ((window as any).cls += e.hadRecentInput ? 0 : e.value))).observe({ type: "layout-shift", buffered: true });
   });
+  await page.addInitScript(() => {
+    (window as any).moved = [];
+    new PerformanceObserver((l) => l.getEntries().forEach((e: any) => e.sources.forEach((x: any) => (window as any).moved.push(`${Math.round(e.startTime)}ms ${x.node?.className || x.node?.nodeName} ${x.previousRect.y}>${x.currentRect.y}`)))).observe({ type: "layout-shift", buffered: true });
+  });
   await page.goto("./", { waitUntil: "networkidle" });
   await page.waitForTimeout(2500);
   const m = await page.evaluate(() => ({ lcp: (window as any).lcp, cls: (window as any).cls, kb: performance.getEntriesByType("resource").reduce((s, r: any) => s + r.transferSize, 0) / 1024 }));
-  console.log(`main content ${Math.round(m.lcp)} ms, layout shift ${m.cls.toFixed(3)}, ${Math.round(m.kb)} KB loaded`);
+  console.log(`main content ${Math.round(m.lcp)} ms, layout shift ${m.cls.toFixed(3)}, ${Math.round(m.kb)} KB loaded`, await page.evaluate(() => (window as any).moved));
   expect(m.lcp).toBeGreaterThan(0);
   expect(m.lcp).toBeLessThan(2500);
   expect(m.cls).toBeLessThanOrEqual(0.1);

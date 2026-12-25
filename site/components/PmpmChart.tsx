@@ -26,9 +26,9 @@ function Panel({ idx }: { idx: number }) {
     <figure className="panel">
       <figcaption>
         <span className="plan">{s.plan}</span>
-        <span>
+        <span className="month">
           <strong>{money(s.values[m])}</strong>
-           {MONTHS[m]}
+          {MONTHS[m]}
         </span>
       </figcaption>
       <svg

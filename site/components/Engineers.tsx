@@ -9,14 +9,20 @@ const LAYERS = [
 
 const NETTING = `select
     claim_id, line_number,
-    sum(paid_amount) as net_paid_amount
+    sum(paid_amount)
+      as net_paid_amount
 from stg_claim_lines
 group by claim_id, line_number`;
 
 const RUN = `pip install -r requirements.txt
-python -m pipeline.generate --out data/landing --batch-id 20251231
-python -m pipeline.load_bronze --src data/landing --batch-id 20251231
-cd dbt/claims && dbt build --profiles-dir .`;
+python -m pipeline.generate \\
+  --out data/landing \\
+  --batch-id 20251231
+python -m pipeline.load_bronze \\
+  --src data/landing \\
+  --batch-id 20251231
+cd dbt/claims
+dbt build --profiles-dir .`;
 
 export default function Engineers() {
   const { difference: d, heldReasons: h, checks } = page;
