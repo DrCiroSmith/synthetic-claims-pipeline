@@ -85,7 +85,8 @@ export default function PmpmChart() {
           <Panel key={s.plan} idx={i} />
         ))}
       </div>
-      <table className="sr-only">
+      <div className="sr-only">
+      <table>
         <caption>Cost per member per month by plan type, 2025 (synthetic data)</caption>
         <thead>
           <tr>
@@ -108,6 +109,7 @@ export default function PmpmChart() {
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

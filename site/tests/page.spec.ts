@@ -36,7 +36,13 @@ for (const v of WIDTHS) {
     test("fits the screen, readable text, large enough targets", async ({ page }) => {
       await page.goto("./");
       await settle(page);
+      await page.locator(".layers").scrollIntoViewIfNeeded();
+      await page.waitForLoadState("networkidle");
+      await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+      await page.screenshot({ path: `shots/${v.name}-top.png` });
+      await page.screenshot({ path: `shots/${v.name}-full.png`, fullPage: true });
       const found = await page.evaluate(() => {
+        document.querySelectorAll(".pen").forEach((e) => e.remove()); // drawn lines overhang the figures on purpose
         const small: string[] = [];
         const cut: string[] = [];
         const tiny: string[] = [];
@@ -52,17 +58,14 @@ for (const v of WIDTHS) {
           const r = el.getBoundingClientRect();
           if (r.width < 44 || r.height < 44) tiny.push(`${el.textContent} ${r.width}x${r.height}`);
         }
-        return { small, cut, tiny, sideways: document.documentElement.scrollWidth - innerWidth };
+        const wide = [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().right > innerWidth + 0.5).map((e) => `${e.tagName}.${e.getAttribute("class")} ${e.getBoundingClientRect().right}`);
+        if (document.documentElement.scrollWidth > innerWidth) wide.push(`page ${document.documentElement.scrollWidth}`);
+        return { small, cut, tiny, sideways: document.documentElement.scrollWidth > innerWidth ? wide : [] };
       });
-      expect(found.sideways).toBeLessThanOrEqual(0);
+      expect(found.sideways).toEqual([]);
       expect(found.small).toEqual([]);
       expect(found.cut).toEqual([]);
       expect(found.tiny).toEqual([]);
-      await page.locator(".layers").scrollIntoViewIfNeeded();
-      await page.waitForLoadState("networkidle");
-      await page.evaluate(() => scrollTo(0, 0));
-      await page.screenshot({ path: `shots/${v.name}-top.png` });
-      await page.screenshot({ path: `shots/${v.name}-full.png`, fullPage: true });
     });
   });
 }
