@@ -114,7 +114,7 @@ test("reduced motion: nothing moves and the walk goes straight to its end", asyn
   await expect(page.getByRole("button", { name: "Start again" })).toBeVisible({ timeout: 500 });
 });
 
-test("simulated mid range phone: fast, steady, and no film before a tap", async ({ page }) => {
+test("simulated mid range phone: fast, steady, and no film loaded", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 660 });
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));

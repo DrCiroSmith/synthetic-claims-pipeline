@@ -36,7 +36,7 @@ code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospac
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip { position: absolute; left: -999px; top: 0; z-index: 9; background: var(--ink); color: var(--white); padding: 12px 18px; }
 .skip:focus { left: 0; }
-section, .film, footer { padding-inline: var(--gutter); }
+section, footer { padding-inline: var(--gutter); }
 
 /* First screen. Phone first: the two totals lead the sheet, the rows that explain them follow. */
 .hero { background: var(--page); display: flex; flex-direction: column; padding-bottom: 44px; overflow: clip; }
@@ -154,10 +154,6 @@ button:disabled { background: var(--muted); cursor: default; }
 .plain li { padding-left: 1.1em; text-indent: -1.1em; }
 .plain li::before { content: "\2022"; display: inline-block; width: 1.1em; text-indent: 0; }
 pre { margin-top: 14px; padding: 16px 18px; background: var(--white); font-size: 1rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
-
-.film { padding-block: 56px; max-width: 1240px; margin-inline: auto; }
-.film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--bar); }
-.film figcaption { margin-top: 12px; color: var(--muted); }
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 32px; padding-block: 24px; border-top: 1px solid var(--rule); color: var(--muted); }
 footer ul { display: flex; gap: 20px; }
 footer a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
@@ -242,7 +238,6 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; min-widt
   .costs-head p { margin: 0; }
   .layers { gap: 56px; margin-top: 48px; }
   .eng-grid { margin-block: 80px 56px; gap: 64px 72px; }
-  .film { padding-block: 88px; }
 }
 /* Smaller laptops: keep every row on one line. */
 @media (min-width: 1180px) and (max-width: 1399px) {

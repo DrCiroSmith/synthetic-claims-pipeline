@@ -3,7 +3,6 @@ import Story from "@/components/Story";
 import Walk from "@/components/Walk";
 import Costs from "@/components/Costs";
 import Engineers from "@/components/Engineers";
-import Film from "@/components/Film";
 
 export default function Page() {
   return (
@@ -14,7 +13,6 @@ export default function Page() {
         <Walk />
         <Costs />
         <Engineers />
-        <Film />
       </main>
       <footer>
         <p>Built by Roi Castrellon. All data is synthetic. No real patient information.</p>
