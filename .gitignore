@@ -1,3 +1,7 @@
+# Private keys
+*.p8
+*.pem
+
 __pycache__/
 .pytest_cache/
 data/
@@ -6,7 +10,3 @@ dbt/claims/logs/
 dbt/claims/dbt_packages/
 logs/
 .env
-
-# Private keys and anything Snowflake gives you
-*.p8
-*.pem
