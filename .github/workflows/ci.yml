@@ -36,6 +36,35 @@ jobs:
         run: dbt build --profiles-dir .
       - name: Every pipeline number on the web page matches the tables
         run: python scripts/page_numbers.py --check
+      - name: Save a snapshot of the results, the PostgreSQL side of the engine comparison
+        run: python -m pipeline.compare_engines snapshot --engine postgres --out data/compare/postgres.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: postgres-snapshot
+          path: data/compare/postgres.json
+          retention-days: 90
+
+  snowflake-offline:
+    # Reads and tests the Snowflake code without an account. Nothing here runs on Snowflake,
+    # and the account, user and key below are placeholders.
+    runs-on: ubuntu-latest
+    env:
+      SNOWFLAKE_ACCOUNT: no-account
+      SNOWFLAKE_USER: no-user
+      SNOWFLAKE_PRIVATE_KEY_PATH: /no/key
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-snowflake.txt
+      - name: Loader and comparison tests, against a stand in
+        run: python -m pytest -q tests_snowflake
+      - name: dbt compiles every model and test for the snowflake target
+        working-directory: dbt/claims
+        run: dbt compile --target snowflake --no-introspect --no-populate-cache --profiles-dir .
+      - name: The compiled SQL parses as Snowflake SQL
+        run: python scripts/check_snowflake_sql.py dbt/claims/target/compiled sql/snowflake/bronze.sql
 
   page:
     # Builds and tests the web page. It never publishes: only site.yml does, from main.

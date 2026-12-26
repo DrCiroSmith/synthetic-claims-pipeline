@@ -1,0 +1,4 @@
+-r requirements.txt
+dbt-snowflake>=1.10,<2
+snowflake-connector-python>=3.17
+sqlglot
