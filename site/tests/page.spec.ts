@@ -47,6 +47,26 @@ for (const v of WIDTHS) {
       await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
       await page.screenshot({ path: `shots/${v.name}-top.png` });
       await page.screenshot({ path: `shots/${v.name}-full.png`, fullPage: true });
+      await page.locator(".dots-stage").scrollIntoViewIfNeeded();
+      const drawn = await page.locator(".dots-stage").evaluate(async (stage) => {
+        // Every word drawn on the stage must stay inside it and be large enough to read, at any moment.
+        const bad = new Set<string>();
+        while (!("ready" in (stage as HTMLElement).dataset)) await new Promise((r) => setTimeout(r, 50));
+        const box = stage.getBoundingClientRect();
+        for (let t = 1.2; t <= 11.4; t += 0.2) {
+          stage.dispatchEvent(new CustomEvent("dots:seek", { detail: { t } }));
+          const unit = box.width / stage.querySelector("svg")!.viewBox.baseVal.width;
+          for (const el of stage.querySelectorAll("text")) {
+            if (!el.textContent || el.closest('[opacity="0"]')) continue;
+            const r = el.getBoundingClientRect();
+            if (r.width < 1) continue;
+            if (r.left < box.left - 1 || r.right > box.right + 1 || r.top < box.top - 1 || r.bottom > box.bottom + 12) bad.add(`outside: ${el.textContent}`);
+            if (parseFloat(el.getAttribute("font-size")!) * unit < 14) bad.add(`small: ${el.textContent}`);
+          }
+        }
+        return [...bad];
+      });
+      expect(drawn).toEqual([]);
       const found = await page.evaluate(() => {
         document.querySelectorAll(".pen").forEach((e) => e.remove()); // drawn lines overhang the figures on purpose
         const small: string[] = [];
@@ -101,22 +121,53 @@ test("text contrast is at least 4.5 to 1", async ({ page }) => {
   expect(low).toEqual([]);
 });
 
-test("the payment settles to the correct total, by keyboard", async ({ page }) => {
+test("the payment walk settles to the correct total, then starts over", async ({ page }) => {
   await page.goto("./");
-  await expect(page.locator(".walk-total")).toContainText(`$${figures.claimLine.arrived}`);
-  await page.getByRole("button", { name: "Work it out" }).focus();
-  await page.keyboard.press("Enter");
-  await expect(page.locator(".walk-total")).toContainText(`$${figures.claimLine.correct}`);
-  await expect(page.getByRole("button", { name: "Start again" })).toBeVisible();
+  const total = page.locator(".walk-total");
+  await expect(total).toContainText(`$${figures.claimLine.arrived}`);
+  await page.locator(".walk").scrollIntoViewIfNeeded();
+  await expect(total).toContainText(`$${figures.claimLine.correct}`);
+  await expect(page.locator(".walk ol li.on")).toHaveCount(3);
   await page.locator(".walk").screenshot({ path: "shots/walk-done.png" });
+  await expect(total).toContainText(`$${figures.claimLine.arrived}`);
+  await expect(page.locator(".walk button, .dots button")).toHaveCount(0);
 });
 
-test("reduced motion: nothing moves and the walk goes straight to its end", async ({ browser }) => {
+test("the payments animation: every total on the way is right, and it loops while in view", async ({ page }) => {
+  await page.goto("./");
+  const stage = page.locator(".dots-stage");
+  await stage.scrollIntoViewIfNeeded();
+  await expect(stage).toHaveAttribute("data-state", "playing");
+  // It reaches the right total, holds, then starts over: the bar fills and empties again.
+  const filled = () => page.locator(".dots-loop span").evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
+  await expect.poll(filled, { timeout: 20000, intervals: [100] }).toBeGreaterThan(0.9);
+  await expect(stage).toContainText("Correct total");
+  await expect.poll(filled, { timeout: 5000, intervals: [100] }).toBeLessThan(0.3);
+  // Out of view it stops.
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await expect(stage).toHaveAttribute("data-state", "paused");
+  const at = (t: number) =>
+    stage.evaluate((el, t) => {
+      el.dispatchEvent(new CustomEvent("dots:seek", { detail: { t } }));
+      return el.textContent!;
+    }, t);
+  // Six signed records in, the copy out, a payment and its reversal cancel, one held.
+  for (const [t, total] of [[2.4, "$377.34"], [4.8, "$205.56"], [6.1, "$205.56"], [6.4, "$205.56"], [6.9, "$205.56"], [9, "$165.29"], [11.4, "$165.29"]] as const)
+    expect(await at(t), `${t} seconds`).toContain(total);
+  expect(await at(11.4)).toContain("Correct total");
+});
+
+test("reduced motion: nothing moves and both animations show their end", async ({ browser }) => {
   const page = await browser.newPage({ reducedMotion: "reduce", viewport: { width: 390, height: 660 } });
   await page.goto("./");
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
-  await page.getByRole("button", { name: "Work it out" }).click();
-  await expect(page.getByRole("button", { name: "Start again" })).toBeVisible({ timeout: 500 });
+  await page.locator(".dots-stage").scrollIntoViewIfNeeded();
+  await expect(page.locator(".dots-stage")).toContainText("Only two belong in the total.");
+  await page.locator(".walk").scrollIntoViewIfNeeded();
+  await expect(page.locator(".walk ol li.on")).toHaveCount(3);
+  await expect(page.locator(".walk-total")).toContainText(`$${figures.claimLine.correct}`);
+  await expect(page.locator(".loop").first()).toBeHidden();
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
 });
 
 test("simulated mid range phone: fast, steady, and no film loaded", async ({ page }) => {
@@ -153,6 +204,11 @@ test("simulated mid range phone: fast, steady, and no film loaded", async ({ pag
 test("picture for link previews", async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 627 });
   await page.goto("./");
-  await settle(page);
-  await page.screenshot({ path: "shots/og.jpg", type: "jpeg", quality: 88 });
+  await page.locator(".dots-stage").scrollIntoViewIfNeeded();
+  await expect(page.locator(".dots-stage")).toHaveAttribute("data-ready", "");
+  await page.locator(".dots-stage").evaluate((el) => {
+    el.style.cssText = "position: fixed; inset: 0; z-index: 9; width: auto; max-width: none; aspect-ratio: auto";
+    el.dispatchEvent(new CustomEvent("dots:seek", { detail: { t: 0, layout: "wide", summary: true } }));
+  });
+  await page.screenshot({ path: "shots/og.jpg", type: "jpeg", quality: 90 });
 });
