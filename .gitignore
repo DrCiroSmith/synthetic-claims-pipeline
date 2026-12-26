@@ -6,3 +6,6 @@ dbt/claims/logs/
 dbt/claims/dbt_packages/
 logs/
 .env
+airflow-proof.md
+airflow-*.png
+task-logs*
