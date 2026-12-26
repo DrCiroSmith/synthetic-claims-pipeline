@@ -1,0 +1,71 @@
+name: airflow
+
+# Starts the whole Docker Compose stack (Airflow, Postgres, MinIO) and runs the DAG on it.
+# Slower than ci, so it runs only when something the DAG uses changes, or by hand.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/airflow.yml"
+      - "airflow/**"
+      - "docker/**"
+      - "docker-compose.yml"
+      - "pipeline/**"
+      - "sql/**"
+      - "dbt/**"
+      - "scripts/airflow_proof.py"
+
+permissions:
+  contents: read
+
+jobs:
+  dag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free the ports the stack uses
+        run: sudo systemctl stop postgresql.service || true
+      - name: Start the stack
+        run: |
+          for n in 1 2 3; do docker compose up -d --build && exit 0; echo "try $n failed"; sleep 45; done
+          exit 1
+      - name: Run the DAG and check the results
+        run: python3 scripts/airflow_proof.py
+      - name: Picture of the runs in the Airflow web page
+        run: |
+          python3 -m venv /tmp/shot && /tmp/shot/bin/pip install -q playwright
+          docker compose exec -T airflow cat /opt/airflow/standalone_admin_password.txt > /tmp/pw
+          /tmp/shot/bin/python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              page = p.chromium.launch(channel="chrome").new_page(viewport={"width": 1440, "height": 900})
+              page.goto("http://localhost:8080/login/")
+              page.fill("#username", "admin")
+              page.fill("#password", open("/tmp/pw").read().strip())
+              page.click("input[type=submit]")
+              page.goto("http://localhost:8080/dags/claims_pipeline/grid")
+              page.wait_for_timeout(8000)
+              page.screenshot(path="airflow-grid.png")
+              page.goto("http://localhost:8080/dags/claims_pipeline/grid?tab=graph")
+              page.wait_for_timeout(8000)
+              page.screenshot(path="airflow-graph.png")
+          PY
+      - name: Summary and task logs
+        if: always()
+        run: |
+          cat airflow-proof.md >> "$GITHUB_STEP_SUMMARY" || true
+          docker compose ps -a
+          docker compose logs --tail 60 minio-init minio || true
+          docker compose cp airflow:/opt/airflow/logs/dag_id=claims_pipeline task-logs || true
+          grep -rhE "bronze\.|uploaded|Could not connect|Completed|PASS=|ERROR" task-logs | tail -60 || true
+          tar czf task-logs.tgz task-logs || true # log paths hold colons, which artifacts refuse
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: airflow-evidence
+          path: |
+            airflow-proof.md
+            airflow-*.png
+            task-logs.tgz
+          retention-days: 90

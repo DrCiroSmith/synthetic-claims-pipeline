@@ -4,14 +4,14 @@
 ![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB)
 ![dbt 1.10+](https://img.shields.io/badge/dbt-1.10%2B-FF694B)
 ![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-4169E1)
-![Airflow DAG: written, not yet run](https://img.shields.io/badge/Airflow%20DAG-written%2C%20not%20yet%20run-6B7280)
+![Airflow DAG: run on Docker Compose](https://img.shields.io/badge/Airflow%20DAG-run%20on%20Docker%20Compose-017CEE)
 ![MIT license](https://img.shields.io/badge/license-MIT-lightgrey)
 
 ![Claim rows flowing through the bronze, silver and gold layers](docs/media/pipeline-readme.webp)
 
 A small, end to end healthcare claims pipeline I built to show how I design and test a medallion data platform: a seeded synthetic claims extract loads into a Postgres bronze layer, and dbt builds the cleaned silver layer and the gold reporting marts. Every layer is covered by tests, and GitHub Actions runs generate, load and build on every push.
 
-The repository also holds an Airflow DAG that schedules the same steps, with MinIO as the landing store and a Docker Compose file to start it all. Those parts are written but not yet run.
+The repository also holds an Airflow DAG that schedules the same steps, with MinIO as the landing store and a Docker Compose file to start it all. A GitHub Actions job starts that stack and runs the DAG through the Airflow scheduler: a scheduled run, a repeat of the same batch, a failed step with its retry and rerun, and a two day backfill.
 
 All data is synthetic. There is no real patient, member or provider information anywhere in this repository.
 
@@ -55,7 +55,7 @@ The default run is laptop sized: 2,000 members, 300 providers, 20,000 claims and
 
 ## Run it with Docker
 
-Requires Docker with Compose. This setup, with its Airflow DAG and MinIO landing step, is written but I have not run it yet. The steps under "Run it without Docker" are the ones GitHub Actions runs on every push.
+Requires Docker with Compose. This setup runs in GitHub Actions whenever the pipeline, the DAG or the Docker files change in a pull request. The steps under "Run it without Docker" are the ones GitHub Actions runs on every push.
 
 ```bash
 cp .env.example .env   # optional: docker-compose.yml has the same defaults built in
@@ -189,7 +189,7 @@ pipeline/            generator, MinIO landing, bronze loader, NPI helpers
 sql/bronze.sql       bronze schema and load log
 sql/snowflake/       Snowflake setup and bronze schema (written, not yet run)
 dbt/claims/          dbt project: staging, intermediate, marts, macros, tests
-airflow/dags/        Airflow DAG (written, not yet run)
+airflow/dags/        Airflow DAG
 docker/              Airflow image, Postgres init script
 tests/               pytest suite
 scripts/             render_film.py: animation and thumbnails; render_promo.py: README chart;

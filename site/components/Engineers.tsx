@@ -109,11 +109,14 @@ export default function Engineers() {
             A separate step compares <a href={file("scripts/page_numbers.py")}>every pipeline number on this page</a> with
             the tables and fails if one differs.
           </p>
+          <p>
+            <a href={file("airflow/dags/claims_pipeline.py")}>An Airflow schedule</a> runs the same steps in Docker with
+            MinIO storage. It is tested there, not used in production.
+          </p>
         </div>
         <div>
           <h3>What has not been done</h3>
           <ul className="plain">
-            <li>An Airflow schedule and a Docker setup with MinIO storage are written, but neither has been run yet.</li>
             <li>No real claims have gone through it. The file is generated, with errors planted on purpose.</li>
             <li>It has not been tested at the volume of a real health plan.</li>
           </ul>
