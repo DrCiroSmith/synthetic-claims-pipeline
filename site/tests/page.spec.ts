@@ -67,6 +67,13 @@ for (const v of WIDTHS) {
         return [...bad];
       });
       expect(drawn).toEqual([]);
+      for (const t of [4.2, 11.4]) {
+        await page.locator(".dots-stage").evaluate((el, t) => {
+          el.scrollIntoView({ block: "center", behavior: "instant" });
+          el.dispatchEvent(new CustomEvent("dots:seek", { detail: { t } }));
+        }, t);
+        await page.screenshot({ path: `shots/${v.name}-animation-${t}.png` });
+      }
       const found = await page.evaluate(() => {
         document.querySelectorAll(".pen").forEach((e) => e.remove()); // drawn lines overhang the figures on purpose
         const small: string[] = [];
@@ -99,24 +106,33 @@ for (const v of WIDTHS) {
 test("text contrast is at least 4.5 to 1", async ({ page }) => {
   await page.goto("./");
   await settle(page);
+  await page.locator(".dots-stage").scrollIntoViewIfNeeded();
+  await expect(page.locator(".dots-stage")).toHaveAttribute("data-ready", "");
   const low = await page.evaluate(() => {
     const rgb = (c: string) => c.match(/[\d.]+/g)!.map(Number);
     const lum = (c: number[]) => {
       const [r, g, b] = c.map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
       return 0.2126 * r + 0.7152 * g + 0.0722 * b;
     };
-    const out: string[] = [];
-    for (const el of document.querySelectorAll<HTMLElement>("main *, footer *")) {
-      if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim())) continue;
-      let bg: HTMLElement | null = el;
-      while (bg && (rgb(getComputedStyle(bg).backgroundColor)[3] ?? 1) === 0) bg = bg.parentElement;
-      const back = lum(rgb(bg ? getComputedStyle(bg).backgroundColor : "rgb(255,255,255)").slice(0, 3));
-      const style = getComputedStyle(el);
-      const front = lum(rgb(el instanceof SVGElement ? style.fill : style.color).slice(0, 3));
-      const ratio = (Math.max(back, front) + 0.05) / (Math.min(back, front) + 0.05);
-      if (ratio < 4.5) out.push(`${ratio.toFixed(2)} ${el.textContent!.trim().slice(0, 30)}`);
+    const out = new Set<string>();
+    const stage = document.querySelector(".dots-stage")!;
+    // The whole page, then the animation at every half second.
+    for (let t = 0; t <= 11.5; t += 0.5) {
+      stage.dispatchEvent(new CustomEvent("dots:seek", { detail: { t } }));
+      for (const el of (t ? stage : document).querySelectorAll<HTMLElement>(t ? "text" : "main *, footer *")) {
+        if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim())) continue;
+        let bg: HTMLElement | null = el;
+        while (bg && (rgb(getComputedStyle(bg).backgroundColor)[3] ?? 1) === 0) bg = bg.parentElement;
+        // An amount written on a filled dot has that dot behind it.
+        const dot = el instanceof SVGElement && el.tagName === "text" && el.parentElement!.querySelector(":scope > circle[r]:not([fill=none])");
+        const back = lum(rgb(dot ? getComputedStyle(dot).fill : bg ? getComputedStyle(bg).backgroundColor : "rgb(255,255,255)").slice(0, 3));
+        const style = getComputedStyle(el);
+        const front = lum(rgb(el instanceof SVGElement ? style.fill : style.color).slice(0, 3));
+        const ratio = (Math.max(back, front) + 0.05) / (Math.min(back, front) + 0.05);
+        if (ratio < 4.5) out.add(`${ratio.toFixed(2)} ${el.textContent!.trim().slice(0, 30)}`);
+      }
     }
-    return out;
+    return [...out];
   });
   expect(low).toEqual([]);
 });
@@ -207,7 +223,7 @@ test("picture for link previews", async ({ page }) => {
   await page.locator(".dots-stage").scrollIntoViewIfNeeded();
   await expect(page.locator(".dots-stage")).toHaveAttribute("data-ready", "");
   await page.locator(".dots-stage").evaluate((el) => {
-    el.style.cssText = "position: fixed; inset: 0; z-index: 9; width: auto; max-width: none; aspect-ratio: auto";
+    el.style.cssText = "position: fixed; inset: 0; z-index: 9; width: 100vw; height: 100vh; margin: 0; max-width: none; aspect-ratio: auto";
     el.dispatchEvent(new CustomEvent("dots:seek", { detail: { t: 0, layout: "wide", summary: true } }));
   });
   await page.screenshot({ path: "shots/og.jpg", type: "jpeg", quality: 90 });
