@@ -1,4 +1,5 @@
 import Hero from "@/components/Hero";
+import Dots from "@/components/Dots";
 import Story from "@/components/Story";
 import Walk from "@/components/Walk";
 import Costs from "@/components/Costs";
@@ -9,6 +10,7 @@ export default function Page() {
     <>
       <main id="main">
         <Hero />
+        <Dots />
         <Story />
         <Walk />
         <Costs />

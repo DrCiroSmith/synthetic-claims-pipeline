@@ -3,7 +3,7 @@ import { asset, REPO } from "./asset";
 
 const LAYERS = [
   { key: "bronze", name: "Bronze", tables: "claim_lines, claims, members, providers", note: "Raw text, exactly as it arrived, plus batch and load time." },
-  { key: "silver", name: "Silver", tables: "stg_claim_lines, int_claims_validated, int_claim_lines_netted", note: "Typed, deduplicated, checked, and settled to one row per claim line." },
+  { key: "silver", name: "Silver", tables: "stg_claim_lines, int_claims_validated, int_claim_lines_netted", note: "Typed and checked, with one row kept for each key, then settled to one row per claim line." },
   { key: "gold", name: "Gold", tables: "fct_claim_lines, mart_pmpm, rpt_data_quality", note: "Facts and marts. A test fails the build if their totals drift apart." },
 ];
 
@@ -118,6 +118,7 @@ export default function Engineers() {
           <h3>What has not been done</h3>
           <ul className="plain">
             <li>No real claims have gone through it. The file is generated, with errors planted on purpose.</li>
+            <li>Two different rows that arrive with the same key have not been tested. Only one would be kept.</li>
             <li>It has not been tested at the volume of a real health plan.</li>
           </ul>
         </div>
