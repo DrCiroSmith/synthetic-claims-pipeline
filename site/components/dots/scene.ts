@@ -197,7 +197,7 @@ export function createScene(stage: HTMLElement) {
         const roll = out(seg(t, d.i * 0.09, 0.95 + d.i * 0.09));
         const from = -d.r - 60 - (5 - d.i) * 60;
         let x = mix(from, d.x, roll);
-        let y = d.y;
+        let y: number = d.y;
         let scale = 1 + Math.sin(Math.PI * seg(t, 0.75 + d.i * 0.2, 1.1 + d.i * 0.2)) * 0.07;
         const turn = ((x - d.x) / d.r) * 57.3;
         if (d.i === TWIN) {
