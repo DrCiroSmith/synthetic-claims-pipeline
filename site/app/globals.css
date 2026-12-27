@@ -96,6 +96,20 @@ section, footer { padding-inline: var(--gutter); }
 @keyframes feed { from { transform: translateY(-22px); } }
 @keyframes draw { from { clip-path: inset(-40% 100% -40% 0); } to { clip-path: inset(-40% -5% -40% 0); } }
 
+/* The payments animation. The stage keeps its shape before anything is drawn, so nothing jumps. */
+.dots { background: var(--page); border-top: 1px solid var(--rule); padding-block: 56px 64px; }
+.dots figure { margin-top: 24px; }
+.dots-stage { position: relative; aspect-ratio: 900 / 1125; margin-inline: calc(-1 * var(--gutter)); overflow: hidden; background: var(--page); }
+.dots-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.dots-bar { display: grid; gap: 14px; justify-items: start; margin-top: 18px; }
+/* A thin bar under each looping animation: it fills as the loop plays and empties when it starts over. */
+.loop { height: 4px; background: var(--rule); border-radius: 2px; overflow: hidden; }
+.loop span { display: block; height: 100%; background: var(--ink); transform-origin: left; transform: scaleX(0); }
+.dots-loop { margin-top: 10px; }
+.walk-loop { margin: 18px var(--gutter) 0; }
+@media (prefers-reduced-motion: reduce) { .loop { display: none; } }
+.dots-bar figcaption { color: var(--muted); max-width: 62ch; }
+
 /* One minute */
 .story { padding-block: 72px; }
 .story-grid { display: grid; gap: 32px; margin-top: 36px; }
@@ -165,6 +179,9 @@ footer ul { display: flex; gap: 20px; }
 footer a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
 
 @media (min-width: 700px) {
+  .dots-stage { margin-inline: 0; max-width: 640px; }
+  .dots-loop { max-width: 640px; }
+  .dots-bar { align-items: center; gap: 24px; }
   :root { --gutter: 40px; }
   .results { grid-template-columns: repeat(3, 1fr); gap: 28px; }
   .results div, .results div:first-child { border-top: 0; padding: 0; }
@@ -236,12 +253,21 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; min-widt
   .results { grid-column: 1 / -1; margin-top: 40px; grid-template-columns: 1.1fr 1fr 1.25fr; gap: 40px; }
   .results dt { font-size: 1.875rem; }
   .story, .walk, .costs, .engineers { padding-block: 112px; }
+  .dots { padding-block: 88px 96px; }
+  /* The animation keeps its tall shape beside the words, and always fits the window's height. */
+  .dots { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr auto; column-gap: 56px; }
+  .dots h2 { grid-area: 2 / 1; }
+  .dots figure { display: contents; }
+  .dots-stage { grid-area: 1 / 2 / 5; justify-self: center; width: min(100%, 600px, 80svh); }
+  .dots-loop { grid-area: 5 / 2; justify-self: center; width: min(100%, 600px, 80svh); margin-top: 14px; }
+  .dots-bar { grid-area: 3 / 1; grid-template-columns: 1fr; margin-top: 28px; }
   .story-grid { margin-top: 56px; }
   .walk { grid-template-columns: minmax(0, 0.76fr) minmax(0, 1fr); gap: 56px; align-items: center; }
   .walk-sheet { padding-block: 28px; }
   .walk-sheet li { padding-inline: 32px; }
   .walk-claim { padding-inline: 32px; }
   .walk-total { margin-inline: 32px; }
+  .walk-loop { margin-inline: 32px; }
   .panel figcaption { display: flex; }
   .panel text { font-size: 13px; }
   .costs-head { display: grid; grid-template-columns: 1.2fr 1fr; gap: 56px; align-items: end; }

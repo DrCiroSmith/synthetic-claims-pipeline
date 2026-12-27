@@ -35,7 +35,7 @@ export default function Hero() {
         </div>
         <div className="results-total">
           <dt>{money(page.netPaid.facts)}</dt>
-          <dd>matches in all three reporting steps, to the cent</dd>
+          <dd>in simulated payments, the same in all three reporting steps</dd>
         </div>
       </dl>
     </section>

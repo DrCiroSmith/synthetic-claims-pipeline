@@ -44,7 +44,7 @@ export default function Report() {
         </table>
         <dl className="totals">
           <div className="before">
-            <dt>Before validation</dt>
+            <dt>Added up as it arrived</dt>
             <dd>{money(arrived)}</dd>
           </div>
           <div className="after">

@@ -8,8 +8,9 @@ export default function Story() {
         <div>
           <h3>The problem</h3>
           <p>
-            The same row can arrive twice. A payment can be taken back and corrected later. Some claims name a member who
-            had no coverage that day. Add the column up as it arrives and the total is wrong.
+            A claim asks an insurer to pay for someone&apos;s care. The same row can arrive twice. A payment can be taken back
+            and corrected later. Some claims name a member who had no coverage that day. Add the column up as it arrives and
+            the total is wrong.
           </p>
         </div>
         <div>
@@ -32,8 +33,8 @@ export default function Story() {
           <h3>What went wrong</h3>
           <p>
             An early review found mistakes in my coverage checks and my duplicate count, so I fixed them and added tests.
-            Later I saw that Medicaid members cost more than Medicare members. That contradicted the federal 2023
-            spending figures I use as a guide, so I reset claim volume to follow them and published every number again.
+            Later I saw that my synthetic Medicaid members cost more than Medicare members. The federal 2023 figures I use
+            as a guide have them the other way round, so I changed my assumptions and published every number again.
           </p>
         </div>
       </div>
