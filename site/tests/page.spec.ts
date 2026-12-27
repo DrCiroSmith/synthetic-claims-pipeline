@@ -124,7 +124,7 @@ test("text contrast is at least 4.5 to 1", async ({ page }) => {
         let bg: HTMLElement | null = el;
         while (bg && (rgb(getComputedStyle(bg).backgroundColor)[3] ?? 1) === 0) bg = bg.parentElement;
         // An amount written on a filled dot has that dot behind it.
-        const dot = el instanceof SVGElement && el.tagName === "text" && el.parentElement!.querySelector(":scope > circle[r]:not([fill=none])");
+        const dot = stage.contains(el) && el.parentElement!.querySelector(":scope > circle[r]:not([fill=none])");
         const back = lum(rgb(dot ? getComputedStyle(dot).fill : bg ? getComputedStyle(bg).backgroundColor : "rgb(255,255,255)").slice(0, 3));
         const style = getComputedStyle(el);
         const front = lum(rgb(el instanceof SVGElement ? style.fill : style.color).slice(0, 3));
