@@ -10,3 +10,17 @@ claims:
       dbname: "{{ env_var('PGDATABASE', 'claims') }}"
       schema: silver
       threads: 4
+
+    # Needs requirements-snowflake.txt and sql/snowflake/setup.sql. Key pair sign in, no password.
+    snowflake:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      private_key_path: "{{ env_var('SNOWFLAKE_PRIVATE_KEY_PATH') }}"
+      private_key_passphrase: "{{ env_var('SNOWFLAKE_PRIVATE_KEY_PASSPHRASE', '') }}"
+      role: CLAIMS_TRANSFORMER
+      warehouse: "{{ env_var('SNOWFLAKE_WAREHOUSE', 'CLAIMS_WH') }}"
+      database: "{{ env_var('SNOWFLAKE_DATABASE', 'CLAIMS_DEV') }}"
+      schema: silver
+      threads: 4
+      query_tag: claims_pipeline_dbt

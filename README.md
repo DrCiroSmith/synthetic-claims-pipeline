@@ -88,6 +88,26 @@ python -m pipeline.load_bronze --src data/landing --batch-id 20251231
 cd dbt/claims && dbt build --profiles-dir .
 ```
 
+## Run it on Snowflake (written, not yet run)
+
+The same dbt project has a second target for Snowflake. **I have not run it on Snowflake yet**, so every result on this page comes from PostgreSQL. GitHub Actions compiles the models for Snowflake, parses the SQL in the Snowflake dialect and tests the loader against a stand in. None of that replaces a real run.
+
+1. In a Snowflake account on Enterprise edition, run `sql/snowflake/setup.sql` as ACCOUNTADMIN. It creates one extra small warehouse with a 40 credit limit, the database `claims_dev`, and separate roles to load, transform and read.
+2. Create a key pair and add the public key to your user (`alter user ... set rsa_public_key = '...'`). Keep the private key out of the repository.
+3. Set `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_USER` and `SNOWFLAKE_PRIVATE_KEY_PATH`, then load, build and compare:
+
+```bash
+pip install -r requirements-snowflake.txt
+python -m pipeline.generate --out data/landing --batch-id 20251231
+python -m pipeline.load_snowflake --src data/landing --batch-id 20251231
+(cd dbt/claims && dbt build --target snowflake --profiles-dir .)
+python -m pipeline.compare_engines snapshot --engine postgres --out data/compare/postgres.json
+python -m pipeline.compare_engines snapshot --engine snowflake --out data/compare/snowflake.json
+python -m pipeline.compare_engines diff data/compare/postgres.json data/compare/snowflake.json
+```
+
+The last command compares row counts, totals, all 144 monthly cost per member values and every provider total, and fails if any value differs. Snowflake does not enforce primary keys on standard tables, so the loader checks `load_log` itself and the comparison counts any batch that was loaded twice.
+
 ## Tests
 
 | Where | What it checks |
@@ -96,11 +116,13 @@ cd dbt/claims && dbt build --profiles-dir .
 | `tests/test_generate.py` | Same seed gives byte identical files, header contract, unique valid provider NPIs, reversal keys and mirrored amounts, net paid never negative, clean claims fall inside member coverage, injected mess is present |
 | `tests/test_bronze_load.py` | Row counts land exactly, a rerun of the same batch is skipped, a file with the wrong header is rejected, unsafe batch ids are refused, the MinIO download folder is cleaned up (database tests run in their own throwaway database) |
 | `tests/test_page_numbers.py` | The six payment rows on the web page are in the generated file, add up to $377.34 as they arrive and $165.29 once corrected, and each crossed out row is wrong for the reason printed beside it |
+| `tests_snowflake/` | Snowflake loader and comparison against a stand in: a short load is rolled back, a bad file is refused before upload, a repeat adds nothing, a one cent difference is reported. Not a run on Snowflake |
 | dbt schema tests | Uniqueness, not null, accepted values and relationships on every key; custom `valid_npi`, `non_negative` and `unique_combination` generic tests |
 | dbt singular tests | Every reversal mirrors its original; gold net paid reconciles exactly to silver and to PMPM; no gold service falls outside member coverage; reloading a batch is not counted as duplication |
 
 ```bash
 python -m pytest -q
+python -m pytest -q tests_snowflake
 cd dbt/claims && dbt test --profiles-dir .
 ```
 
@@ -165,6 +187,7 @@ GitHub Actions runs pytest, a full generate and load, and `dbt build` against th
 ```
 pipeline/            generator, MinIO landing, bronze loader, NPI helpers
 sql/bronze.sql       bronze schema and load log
+sql/snowflake/       Snowflake setup and bronze schema (written, not yet run)
 dbt/claims/          dbt project: staging, intermediate, marts, macros, tests
 airflow/dags/        Airflow DAG
 docker/              Airflow image, Postgres init script
