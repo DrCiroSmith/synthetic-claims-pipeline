@@ -1,3 +1,4 @@
+import DataJourney from "@/components/DataJourney";
 import Hero from "@/components/Hero";
 import Dots from "@/components/Dots";
 import Story from "@/components/Story";
@@ -10,6 +11,7 @@ export default function Page() {
     <>
       <main id="main">
         <Hero />
+        <DataJourney />
         <Dots />
         <Story />
         <Walk />

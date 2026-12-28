@@ -1,0 +1,364 @@
+{
+ "source": "PostgreSQL synthetic batch 20251231, seed 42; selected columns and records",
+ "counts": {
+  "members": 2000,
+  "providers": 300,
+  "claims": 20000,
+  "claim_lines": 45442
+ },
+ "raw": {
+  "claim_lines": [
+   {
+    "claim_line_key": "C0000016-2-0",
+    "procedure_code": " 80053 ",
+    "paid_amount": "23.96",
+    "line_status": "PAID"
+   },
+   {
+    "claim_line_key": "C0000204-1-0",
+    "procedure_code": "73610",
+    "paid_amount": "35.53",
+    "line_status": "PAID"
+   },
+   {
+    "claim_line_key": "C0000351-1-0",
+    "procedure_code": "71046",
+    "paid_amount": "40.27",
+    "line_status": "PAID"
+   },
+   {
+    "claim_line_key": "C0000678-1-0",
+    "procedure_code": "G0438",
+    "paid_amount": "120.40",
+    "line_status": "PAID"
+   },
+   {
+    "claim_line_key": "C0009100-1-0",
+    "procedure_code": "93000",
+    "paid_amount": "29.30",
+    "line_status": "PAID"
+   },
+   {
+    "claim_line_key": "C0009153-1-0",
+    "procedure_code": "99204",
+    "paid_amount": "171.78",
+    "line_status": "PAID"
+   },
+   {
+    "claim_line_key": "C0009153-1-0",
+    "procedure_code": "99204",
+    "paid_amount": "171.78",
+    "line_status": "PAID"
+   },
+   {
+    "claim_line_key": "C0009153-1-1",
+    "procedure_code": "99204",
+    "paid_amount": "-171.78",
+    "line_status": "REVERSAL"
+   },
+   {
+    "claim_line_key": "C0009153-1-2",
+    "procedure_code": "99204",
+    "paid_amount": "135.99",
+    "line_status": "PAID"
+   }
+  ],
+  "claims": [
+   {
+    "claim_id": "C0000016",
+    "member_id": "M000864",
+    "provider_npi": "2776255038",
+    "service_from_date": "2025-01-06"
+   },
+   {
+    "claim_id": "C0000204",
+    "member_id": "M984340",
+    "provider_npi": "1125590467",
+    "service_from_date": "2025-12-10"
+   },
+   {
+    "claim_id": "C0000351",
+    "member_id": "M000310",
+    "provider_npi": "1245598515",
+    "service_from_date": "2025-02-18"
+   },
+   {
+    "claim_id": "C0000678",
+    "member_id": "M001408",
+    "provider_npi": "1877583331",
+    "service_from_date": "2025-10-01"
+   },
+   {
+    "claim_id": "C0009100",
+    "member_id": "M001916",
+    "provider_npi": "1328116599",
+    "service_from_date": "2025-10-13"
+   },
+   {
+    "claim_id": "C0009153",
+    "member_id": "M000048",
+    "provider_npi": "2292334515",
+    "service_from_date": "2025-06-14"
+   }
+  ],
+  "members": [
+   {
+    "member_id": "M000048",
+    "plan_type": "MEDICAID",
+    "coverage_start": "2024-03-01",
+    "coverage_end": null
+   },
+   {
+    "member_id": "M000310",
+    "plan_type": "MEDICARE",
+    "coverage_start": "2025-07-01",
+    "coverage_end": null
+   },
+   {
+    "member_id": "M000864",
+    "plan_type": "MEDICAID",
+    "coverage_start": "2024-10-01",
+    "coverage_end": null
+   },
+   {
+    "member_id": "M001408",
+    "plan_type": "MEDICARE",
+    "coverage_start": "2025-01-01",
+    "coverage_end": null
+   },
+   {
+    "member_id": "M001916",
+    "plan_type": "COMMERCIAL",
+    "coverage_start": "2025-02-01",
+    "coverage_end": null
+   }
+  ],
+  "providers": [
+   {
+    "npi": "1125590467",
+    "specialty": "FAMILY MEDICINE",
+    "state": "FL"
+   },
+   {
+    "npi": "1245598515",
+    "specialty": "PEDIATRICS",
+    "state": "FL"
+   },
+   {
+    "npi": "1328116599",
+    "specialty": "PEDIATRICS",
+    "state": "FL"
+   },
+   {
+    "npi": "2292334515",
+    "specialty": "HOSPITAL",
+    "state": "FL"
+   },
+   {
+    "npi": "2776255038",
+    "specialty": "HOSPITAL",
+    "state": "FL"
+   }
+  ]
+ },
+ "bronze": [
+  {
+   "claim_line_key": "C0000016-2-0",
+   "paid_amount": "23.96",
+   "_batch_id": "20251231",
+   "_source_file": "claim_lines.csv"
+  },
+  {
+   "claim_line_key": "C0000204-1-0",
+   "paid_amount": "35.53",
+   "_batch_id": "20251231",
+   "_source_file": "claim_lines.csv"
+  },
+  {
+   "claim_line_key": "C0000351-1-0",
+   "paid_amount": "40.27",
+   "_batch_id": "20251231",
+   "_source_file": "claim_lines.csv"
+  },
+  {
+   "claim_line_key": "C0000678-1-0",
+   "paid_amount": "120.40",
+   "_batch_id": "20251231",
+   "_source_file": "claim_lines.csv"
+  },
+  {
+   "claim_line_key": "C0009100-1-0",
+   "paid_amount": "29.30",
+   "_batch_id": "20251231",
+   "_source_file": "claim_lines.csv"
+  },
+  {
+   "claim_line_key": "C0009153-1-0",
+   "paid_amount": "171.78",
+   "_batch_id": "20251231",
+   "_source_file": "claim_lines.csv"
+  },
+  {
+   "claim_line_key": "C0009153-1-0",
+   "paid_amount": "171.78",
+   "_batch_id": "20251231",
+   "_source_file": "claim_lines.csv"
+  },
+  {
+   "claim_line_key": "C0009153-1-1",
+   "paid_amount": "-171.78",
+   "_batch_id": "20251231",
+   "_source_file": "claim_lines.csv"
+  },
+  {
+   "claim_line_key": "C0009153-1-2",
+   "paid_amount": "135.99",
+   "_batch_id": "20251231",
+   "_source_file": "claim_lines.csv"
+  }
+ ],
+ "silver": {
+  "events": [
+   {
+    "claim_line_key": "C0000016-2-0",
+    "procedure_code": "80053",
+    "paid_amount": 23.96,
+    "line_status": "PAID"
+   },
+   {
+    "claim_line_key": "C0000204-1-0",
+    "procedure_code": "73610",
+    "paid_amount": 35.53,
+    "line_status": "PAID"
+   },
+   {
+    "claim_line_key": "C0000351-1-0",
+    "procedure_code": "71046",
+    "paid_amount": 40.27,
+    "line_status": "PAID"
+   },
+   {
+    "claim_line_key": "C0000678-1-0",
+    "procedure_code": "G0438",
+    "paid_amount": 120.4,
+    "line_status": "PAID"
+   },
+   {
+    "claim_line_key": "C0009100-1-0",
+    "procedure_code": "93000",
+    "paid_amount": 29.3,
+    "line_status": "PAID"
+   },
+   {
+    "claim_line_key": "C0009153-1-0",
+    "procedure_code": "99204",
+    "paid_amount": 171.78,
+    "line_status": "PAID"
+   },
+   {
+    "claim_line_key": "C0009153-1-1",
+    "procedure_code": "99204",
+    "paid_amount": -171.78,
+    "line_status": "REVERSAL"
+   },
+   {
+    "claim_line_key": "C0009153-1-2",
+    "procedure_code": "99204",
+    "paid_amount": 135.99,
+    "line_status": "PAID"
+   }
+  ],
+  "validation": [
+   {
+    "claim_id": "C0000016",
+    "member_found": true,
+    "npi_is_valid": true,
+    "within_coverage": true,
+    "quarantine_reason": null
+   },
+   {
+    "claim_id": "C0000204",
+    "member_found": false,
+    "npi_is_valid": true,
+    "within_coverage": false,
+    "quarantine_reason": "UNKNOWN_MEMBER"
+   },
+   {
+    "claim_id": "C0000351",
+    "member_found": true,
+    "npi_is_valid": true,
+    "within_coverage": false,
+    "quarantine_reason": "OUTSIDE_COVERAGE"
+   },
+   {
+    "claim_id": "C0000678",
+    "member_found": true,
+    "npi_is_valid": false,
+    "within_coverage": true,
+    "quarantine_reason": "INVALID_NPI"
+   },
+   {
+    "claim_id": "C0009100",
+    "member_found": true,
+    "npi_is_valid": true,
+    "within_coverage": true,
+    "quarantine_reason": null
+   },
+   {
+    "claim_id": "C0009153",
+    "member_found": true,
+    "npi_is_valid": true,
+    "within_coverage": true,
+    "quarantine_reason": null
+   }
+  ]
+ },
+ "gold": {
+  "facts": [
+   {
+    "claim_line_id": "C0000016-2",
+    "plan_type": "MEDICAID",
+    "procedure_code": "80053",
+    "net_paid_amount": 23.96,
+    "final_line_status": "PAID"
+   },
+   {
+    "claim_line_id": "C0009100-1",
+    "plan_type": "COMMERCIAL",
+    "procedure_code": "93000",
+    "net_paid_amount": 29.3,
+    "final_line_status": "PAID"
+   },
+   {
+    "claim_line_id": "C0009153-1",
+    "plan_type": "MEDICAID",
+    "procedure_code": "99204",
+    "net_paid_amount": 135.99,
+    "final_line_status": "PAID"
+   }
+  ],
+  "mart": [
+   {
+    "month": "2025-01-01",
+    "plan_type": "COMMERCIAL",
+    "member_months": 658,
+    "paid_amount": 72366.68,
+    "pmpm": 109.98
+   },
+   {
+    "month": "2025-01-01",
+    "plan_type": "MEDICAID",
+    "member_months": 264,
+    "paid_amount": 37578.66,
+    "pmpm": 142.34
+   },
+   {
+    "month": "2025-01-01",
+    "plan_type": "MEDICARE",
+    "member_months": 329,
+    "paid_amount": 73479.09,
+    "pmpm": 223.34
+   }
+  ]
+ }
+}

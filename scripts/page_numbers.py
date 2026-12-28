@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from pipeline.load_bronze import psql  # noqa: E402
+from scripts.demo_rows import demo  # noqa: E402
 
 DATA = ROOT / "site" / "figures"
 RUN_RESULTS = ROOT / "dbt" / "claims" / "target" / "run_results.json"
@@ -151,7 +152,7 @@ def main(argv=None):
     args = a.parse_args(argv)
     p = page()
     consistent(p)
-    for name, fresh in (("page.json", p), ("pmpm.json", pmpm())):
+    for name, fresh in (("page.json", p), ("pmpm.json", pmpm()), ("demo.json", demo())):
         path = DATA / name
         if args.write:
             path.write_text(json.dumps(fresh, indent=1) + "\n")
