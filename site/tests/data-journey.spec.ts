@@ -13,6 +13,14 @@ for (const width of [360, 768, 1440]) {
     await expect(output).toContainText("135.99");
     await expect(input).toContainText("·80053·");
     await expect(input.locator(".journey-flag")).not.toHaveCount(0);
+    const plain = input.locator("tbody td:not(.journey-flag)").first();
+    await expect(plain).toHaveCSS("color", "rgb(0, 0, 0)");
+    await expect(plain).toHaveCSS("background-color", "rgb(255, 255, 255)");
+    for (const side of ["top", "right", "bottom", "left"]) {
+      await expect(plain).toHaveCSS(`border-${side}-color`, "rgb(0, 0, 0)");
+      await expect(plain).toHaveCSS(`border-${side}-width`, "1px");
+    }
+    await expect(input.locator(".journey-flag").first()).toHaveCSS("color", "rgb(141, 33, 27)");
     for (const file of ["claims", "members", "providers"] as const) {
       await input.getByRole("button", { name: new RegExp(`^${file}\\.csv`) }).click();
       await expect(input.locator("tbody tr")).toHaveCount(demo.raw[file].length);
